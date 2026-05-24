@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discount Codes | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .page-header h2 { font-size: 36px; letter-spacing: 3px; }
+
+    /* Two column layout */
+    .discount-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .discount-grid { grid-template-columns: 1fr; } }
+
+    /* Create code form */
+    .create-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+      position: sticky;
+      top: 80px;
+    }
+    .create-card h3 {
+      font-size: 18px;
+      letter-spacing: 1.5px;
+      margin-bottom: 20px;
+      color: #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .create-card h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px; height: 18px;
+      background: #2979ff;
+      border-radius: 2px;
+    }
+    .create-card form { max-width: 100%; gap: 14px; }
+
+    .type-toggle {
+      display: flex;
+      gap: 8px;
+    }
+    .type-toggle label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #606060;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0;
+    }
+    .type-toggle input[type="radio"] { display: none; }
+    .type-toggle input[type="radio"]:checked + label {
+      background: rgba(41,121,255,0.12);
+      border-color: #2979ff;
+      color: #448aff;
+    }
+
+    /* Code preview pill */
+    .code-preview {
+      background: #0a0a0a;
+      border: 1px dashed #2a2a2a;
+      border-radius: 8px;
+      padding: 12px 16px;
+      text-align: center;
+      font-family: 'Bebas Neue', monospace;
+      font-size: 22px;
+      letter-spacing: 4px;
+      color: #ffd600;
+      min-height: 50px;
+    }
+
+    /* Codes list */
+    .codes-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .codes-card h3 {
+      font-size: 18px;
+      letter-spacing: 1.5px;
+      margin-bottom: 20px;
+      color: #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .codes-card h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px; height: 18px;
+      background: #ffd600;
+      border-radius: 2px;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      transition: border-color 0.2s;
+    }
+    .code-row:hover { border-color: #3a3a3a; }
+
+    .code-pill {
+      font-family: 'Bebas Neue', monospace;
+      font-size: 18px;
+      letter-spacing: 3px;
+      color: #ffd600;
+      background: rgba(255,214,0,0.08);
+      border: 1px solid rgba(255,214,0,0.2);
+      padding: 4px 14px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .code-details { flex: 1; min-width: 120px; }
+    .code-type-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2979ff;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .code-meta { font-size: 12px; color: #606060; margin-top: 3px; line-height: 1.6; }
+
+    .code-stats {
+      text-align: center;
+      min-width: 60px;
+      flex-shrink: 0;
+    }
+    .code-stats .uses-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: #f0f0f0;
+    }
+    .code-stats .uses-label { font-size: 10px; color: #606060; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .code-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .status-active   { background: rgba(0,230,118,0.1);  color: #00e676; }
+    .status-expired  { background: rgba(255,23,68,0.1);   color: #ff1744; }
+    .status-maxed    { background: rgba(255,214,0,0.1);   color: #ffd600; }
+    .status-inactive { background: #1a1a1a; color: #606060; }
+
+    .code-delete-btn {
+      background: transparent;
+      border: 1px solid #2a2a2a;
+      color: #606060;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      min-height: 34px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .code-delete-btn:hover {
+      color: #ff1744;
+      border-color: rgba(255,23,68,0.4);
+      background: rgba(255,23,68,0.06);
+      transform: none;
+    }
+
+    .code-toggle-btn {
+      background: transparent;
+      border: 1px solid #2a2a2a;
+      color: #606060;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      min-height: 34px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .code-toggle-btn:hover { color: #f0f0f0; border-color: #3a3a3a; transform: none; }
+
+    .empty-codes {
+      text-align: center;
+      padding: 40px 20px;
+      color: #606060;
+      font-size: 14px;
+      border: 1px dashed #2a2a2a;
+      border-radius: 10px;
+    }
+
+    .access-denied { text-align: center; padding: 80px 20px; }
+    .access-denied h3 { color: #ff1744; font-size: 28px; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="seller.html">Dashboard</a>
+      <a href="manage-orders.html">Orders</a>
+      <a href="seller-messages.html" class="msg-nav-link">✉️ Messages<span class="msg-count">0</span></a>
+      <a href="analytics.html">Analytics</a>
+      <a href="earnings.html">Earnings</a>
+      <a href="discount-codes.html">Discounts</a>
+      <a href="messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="page-body"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelector('.nav-toggle')?.addEventListener('click', function () {
+      document.querySelector('nav')?.classList.toggle('open');
+    });
+    refreshCartBadge && refreshCartBadge();
+    refreshWishlistBadge && typeof refreshWishlistBadge === "function" && refreshWishlistBadge();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

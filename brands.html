@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brands | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand-search {
+      padding: 10px 14px;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      font-size: 15px;
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    /* Brand card */
+    .brand-card {
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .brand-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    }
+    .brand-card-banner {
+      height: 70px;
+      background: linear-gradient(135deg, #0d47a1, #1976d2);
+    }
+    .brand-card-body {
+      padding: 0 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .brand-card-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid white;
+      object-fit: cover;
+      margin-top: -36px;
+      background: rgba(41,121,255,0.1);
+    }
+    .brand-card-logo-placeholder {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid white;
+      background: #1565c0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: bold;
+      color: white;
+      margin-top: -36px;
+      flex-shrink: 0;
+    }
+    .brand-card-name {
+      font-size: 17px;
+      font-weight: bold;
+      color: #2979ff;
+      margin-top: 8px;
+    }
+    .brand-card-tagline {
+      font-size: 13px;
+      color: #606060;
+      font-style: italic;
+    }
+    .brand-card-location {
+      font-size: 12px;
+      color: #888;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .brand-card-stats {
+      display: flex;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .brand-stat {
+      font-size: 12px;
+      color: #a0a0a0;
+    }
+    .brand-stat strong { color: #2979ff; }
+
+    .brand-card-footer {
+      margin-top: auto;
+      padding-top: 12px;
+    }
+    .view-btn {
+      display: block;
+      text-align: center;
+      padding: 9px;
+      background: rgba(41,121,255,0.1);
+      color: #2979ff;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .view-btn:hover { background: #bbdefb; }
+
+    .empty-brands {
+      text-align: center;
+      padding: 60px 20px;
+      color: #606060;
+    }
+    .empty-brands p { margin-bottom: 20px; font-size: 17px; }
+
+    .brands-count {
+      font-size: 13px;
+      color: #606060;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle"  aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <h2>Township Brands</h2>
+      <!-- Sellers can set up their brand from here -->
+      <a href="brand-setup.html" class="btn">+ Set Up Your Brand</a>
+    </div>
+
+    <input type="text" class="brand-search" id="brand-search"
+           placeholder="Search brands by name or location..."
+           oninput="filterBrands()">
+
+    <div id="brands-count" class="brands-count"></div>
+    <div class="grid" id="brands-grid"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    window.onload = async function () {
+      let _u = null;
+      try { _u = await authGetUser(); } catch(e) {}
+      if (_u) localStorage.setItem("kts_user", JSON.stringify(_u));
+      refreshCartBadge();
+      renderBrands();
+    };
+
+    function renderBrands() {
+      const brands  = getAllBrands();
+      const grid    = document.getElementById("brands-grid");
+      const counter = document.getElementById("brands-count");
+
+      if (brands.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-brands" style="grid-column:1/-1;">
+            <p>No brands have set up their profile yet.</p>
+            <a href="brand-setup.html" class="btn">Be the first. Set up your brand</a>
+          </div>`;
+        counter.textContent = "";
+        return;
+      }
+
+      counter.textContent = brands.length + " brand" + (brands.length !== 1 ? "s" : "") + " on KasiTaylored Studio";
+
+      /* Count products per seller */
+      const allProducts = getSellerProducts();
+
+      grid.innerHTML = brands.map(brand => {
+        const productCount = allProducts.filter(p => p.seller === brand.sellerName && p.quantity > 0).length;
+
+        const logoHTML = brand.logo
+          ? `<img class="brand-card-logo" src="${brand.logo}" alt="${brand.brandName} logo">`
+          : `<div class="brand-card-logo-placeholder">${brand.brandName.charAt(0).toUpperCase()}</div>`;
+
+        return `
+          <div class="brand-card" data-name="${brand.brandName.toLowerCase()}" data-location="${(brand.location||"").toLowerCase()}">
+            <div class="brand-card-banner"></div>
+            <div class="brand-card-body">
+              ${logoHTML}
+              <div class="brand-card-name">${brand.brandName}</div>
+              ${brand.tagline ? `<div class="brand-card-tagline">"${brand.tagline}"</div>` : ""}
+              <div class="brand-card-location"> ${brand.location || "South Africa"}</div>
+              <div class="brand-card-stats">
+                <span class="brand-stat"><strong>${productCount}</strong> product${productCount !== 1 ? "s" : ""}</span>
+                ${brand.whatsapp ? `<span class="brand-stat"> WhatsApp</span>` : ""}
+              </div>
+              <div class="brand-card-footer">
+                <a href="brand.html?brand=${brand.slug}" class="view-btn">View Brand →</a>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function filterBrands() {
+      const q = document.getElementById("brand-search").value.toLowerCase();
+      let visible = 0;
+      document.querySelectorAll(".brand-card").forEach(card => {
+        const match = card.dataset.name.includes(q) || card.dataset.location.includes(q);
+        card.style.display = match ? "flex" : "none";
+        if (match) visible++;
+      });
+      document.getElementById("brands-count").textContent =
+        visible + " brand" + (visible !== 1 ? "s" : "") + " found";
+    }
+  </script>
+
+
+  <script>
+    /* Mobile nav toggle */
+    document.addEventListener('DOMContentLoaded', function() {
+      var toggle = document.querySelector('.nav-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', function() {
+          document.querySelector('nav').classList.toggle('open');
+        });
+      }
+    });
+  </script>
+  <script>
+    (function() {
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("kts_user")); } catch(e) {}
+      var el = document.getElementById("profile-nav-link");
+      if (el && u && u.name) {
+        el.textContent = u.name.split(" ")[0];
+        el.title = "My Profile";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

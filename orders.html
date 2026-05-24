@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-title { margin-bottom: 25px; }
+
+    /* ── Order card ── */
+    .order-card {
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      background: #111;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #111;
+      padding: 14px 20px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .order-ref   { font-weight: bold; color: #2979ff; font-size: 15px; }
+    .order-date  { font-size: 13px; color: #606060; }
+    .order-total { font-weight: bold; font-size: 15px; color: #2979ff; }
+
+    /* ── Status badge ── */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-Order\.Placed  { background:rgba(41,121,255,0.1); color:#2979ff; }
+    .status-Processing     { background:#fff8e1; color:#f57f17; }
+    .status-Shipped        { background:#e8f5e9; color:#2e7d32; }
+    .status-Out\.for\.Delivery { background:#f3e5f5; color:#6a1b9a; }
+    .status-Delivered      { background:#e8f5e9; color:#1b5e20; }
+    .status-Cancelled      { background:#ffebee; color:#b71c1c; }
+
+    /* ── Timeline ── */
+    .timeline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 20px 24px 10px;
+      position: relative;
+      overflow-x: auto;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 30px;
+      left: 40px;
+      right: 40px;
+      height: 3px;
+      background: #2a2a2a;
+      z-index: 0;
+    }
+    .timeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-width: 70px;
+    }
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2a2a2a;
+      border: 3px solid #2a2a2a;
+      transition: all 0.3s;
+    }
+    .step-dot.done    { background: #2979ff; border-color: #2979ff; }
+    .step-dot.current { background: #111;   border-color: #2979ff; box-shadow: 0 0 0 3px #bbdefb; }
+    .step-dot.cancel  { background: #c62828; border-color: #c62828; }
+    .step-label {
+      font-size: 10px;
+      color: #999;
+      text-align: center;
+      line-height: 1.3;
+      max-width: 64px;
+    }
+    .step-label.done    { color: #2979ff; font-weight: bold; }
+    .step-label.current { color: #2979ff; font-weight: bold; }
+    .step-label.cancel  { color: #c62828; font-weight: bold; }
+
+    /* ── Order items list ── */
+    .order-items {
+      padding: 14px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .order-item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      background: #111;
+      border: 1px solid #eee;
+      border-radius: 7px;
+    }
+    .order-item-row img {
+      width: 46px; height: 46px;
+      object-fit: cover;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .order-item-row .item-name  { flex: 1; font-size: 14px; font-weight: bold; }
+    .order-item-row .item-price { font-size: 14px; color: #2979ff; font-weight: bold; }
+
+    .cat-badge {
+      font-size: 10px; background: rgba(41,121,255,0.1);
+      color: #2979ff; padding: 2px 7px;
+      border-radius: 20px; text-transform: capitalize;
+    }
+
+    .empty-orders {
+      text-align: center; padding: 50px 20px; color: #606060;
+    }
+    .empty-orders p { margin-bottom: 20px; font-size: 17px; }
+
+    .delivery-info {
+      padding: 0 20px 16px;
+      font-size: 13px;
+      color: #666;
+    }
+    .delivery-info span { font-weight: bold; color: #f0f0f0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle"  aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="orders.html">My Orders</a>
+      <a href="messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 class="page-title">My Orders</h2>
+    <div id="orders-container"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    const STEPS = ["Order Placed", "Processing", "Shipped", "Out for Delivery", "Delivered"];
+
+    window.onload = async function () {
+      let _u = null;
+      try { _u = await authGetUser(); } catch(e) {}
+      if (_u) localStorage.setItem("kts_user", JSON.stringify(_u));
+      const user = getCurrentUser();
+      const container = document.getElementById("orders-container");
+
+      if (!user) {
+        container.innerHTML = `
+          <div class="empty-orders">
+            <p>Please log in to view your orders.</p>
+            <a href="login.html" class="btn">Log In</a>
+          </div>`;
+        return;
+      }
+
+      refreshCartBadge();
+
+      /* Show only this buyer's orders (matched by email) */
+      const all    = getAllOrders();
+      const mine   = all.filter(o => o.buyerEmail === user.email || o.buyerName === user.name);
+
+      if (mine.length === 0) {
+        container.innerHTML = `
+          <div class="empty-orders">
+            <p>You haven't placed any orders yet.</p>
+            <a href="portfolio.html" class="btn">Start Shopping</a>
+          </div>`;
+        return;
+      }
+
+      /* Newest first */
+      const sorted = [...mine].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      container.innerHTML = sorted.map(order => {
+        const isCancelled = order.status === "Cancelled";
+        const currentIdx  = isCancelled ? -1 : STEPS.indexOf(order.status);
+        const dateStr     = new Date(order.date).toLocaleDateString("en-ZA", {
+          day: "numeric", month: "long", year: "numeric"
+        });
+
+        /* Timeline dots */
+        const timelineHTML = STEPS.map((step, i) => {
+          let dotClass   = "";
+          let labelClass = "";
+          if (isCancelled) {
+            dotClass = labelClass = "";
+          } else if (i < currentIdx) {
+            dotClass = labelClass = "done";
+          } else if (i === currentIdx) {
+            dotClass = labelClass = "current";
+          }
+          return `
+            <div class="timeline-step">
+              <div class="step-dot ${dotClass}"></div>
+              <span class="step-label ${labelClass}">${step}</span>
+            </div>`;
+        }).join("") + (isCancelled ? `
+            <div class="timeline-step">
+              <div class="step-dot cancel"></div>
+              <span class="step-label cancel">Cancelled</span>
+            </div>` : "");
+
+        /* Items list */
+        const itemsHTML = order.items.map(item => `
+          <div class="order-item-row">
+            ${item.image ? `<img src="${item.image}" alt="${item.name}">` : ""}
+            <span class="item-name">
+              ${item.name}
+              ${item.category ? `<span class="cat-badge">${item.category}</span>` : ""}
+            </span>
+            <span class="item-price">R${Number(item.price).toFixed(2)}</span>
+          </div>`).join("");
+
+        /* Status badge class. replace spaces with dots for CSS */
+        const badgeClass = "status-" + order.status.replace(/ /g, ".");
+
+        return `
+          <div class="order-card">
+            <div class="order-header">
+              <span class="order-ref">${order.ref}</span>
+              <span class="order-date">${dateStr}</span>
+              <span class="status-badge ${badgeClass}">${order.status}</span>
+              <span class="order-total">R${Number(order.total).toFixed(2)}</span>
+            </div>
+
+            ${!isCancelled ? `<div class="timeline">${timelineHTML}</div>` : `
+              <div style="padding:14px 20px;color:#c62828;font-weight:bold;font-size:14px;">
+                ✕ This order has been cancelled.
+              </div>`}
+
+            <div class="delivery-info">
+              <span>Delivering to:</span> ${order.address || "No address provided"}
+              &nbsp;|&nbsp; <span>Contact:</span> ${order.buyerPhone || " "}
+            </div>
+
+            <div class="order-items">${itemsHTML}</div>
+          </div>`;
+      }).join("");
+    };
+  </script>
+
+
+  <script>
+    /* Mobile nav toggle */
+    document.addEventListener('DOMContentLoaded', function() {
+      var toggle = document.querySelector('.nav-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', function() {
+          document.querySelector('nav').classList.toggle('open');
+        });
+      }
+    });
+  </script>
+  <script>
+    (function() {
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("kts_user")); } catch(e) {}
+      var el = document.getElementById("profile-nav-link");
+      if (el && u && u.name) {
+        el.textContent = u.name.split(" ")[0];
+        el.title = "My Profile";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

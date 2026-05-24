@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 768px) { .profile-grid { grid-template-columns: 1fr; } }
+
+    /* ── Avatar card ── */
+    .avatar-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      position: sticky;
+      top: 80px;
+    }
+    .avatar-wrap {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 16px;
+    }
+    .avatar-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2979ff, #448aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 40px;
+      color: white;
+      letter-spacing: 2px;
+      overflow: hidden;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .avatar-edit-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #ffd600;
+      border: 2px solid #0a0a0a;
+      color: #000;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: unset;
+      padding: 0;
+      transition: transform 0.2s;
+    }
+    .avatar-edit-btn:hover { transform: scale(1.15); }
+    .avatar-file-input { display: none; }
+
+    .profile-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 2px;
+      color: #f0f0f0;
+      margin-bottom: 4px;
+    }
+    .profile-email-display {
+      font-size: 13px;
+      color: #606060;
+      margin-bottom: 14px;
+      word-break: break-all;
+    }
+    .role-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .role-buyer  { background: rgba(41,121,255,0.12); color: #448aff; border: 1px solid rgba(41,121,255,0.25); }
+    .role-seller { background: rgba(255,214,0,0.1);   color: #ffd600; border: 1px solid rgba(255,214,0,0.25); }
+    .role-owner  { background: rgba(179,136,255,0.12); color: #b388ff; border: 1px solid rgba(179,136,255,0.25); }
+
+    .join-date {
+      font-size: 12px;
+      color: #a0a0a0;
+      margin-bottom: 20px;
+    }
+
+    /* Quick stats */
+    .profile-stats {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #1a1a1a;
+      padding-top: 18px;
+      gap: 8px;
+    }
+    .stat-item { text-align: center; }
+    .stat-num  { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: #2979ff; letter-spacing: 1px; }
+    .stat-lbl  { font-size: 10px; color: #606060; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+    /* ── Edit panels ── */
+    .edit-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .edit-card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 1.5px;
+      color: #f0f0f0;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .edit-card-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px; height: 18px;
+      background: #2979ff;
+      border-radius: 2px;
+    }
+    .edit-card form { max-width: 100%; gap: 12px; }
+    .edit-card input { width: 100%; }
+    .edit-card .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #606060;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .save-feedback {
+      font-size: 12px;
+      color: #00e676;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+    .error-feedback { color: #ff1744; }
+
+    /* Danger zone */
+    .danger-card {
+      background: rgba(255,23,68,0.04);
+      border: 1px solid rgba(255,23,68,0.2);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .danger-card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 1.5px;
+      color: #ff1744;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .danger-card p { font-size: 13px; color: #606060; margin-bottom: 16px; }
+
+    /* -- Seller banking card -- */
+    .banking-card {
+      background: #111;
+      border: 1px solid rgba(41,121,255,0.2);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+    .banking-card-title {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: #2979ff;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .delete-btn {
+      background: rgba(255,23,68,0.12);
+      color: #ff1744;
+      border: 1px solid rgba(255,23,68,0.35);
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.2s;
+      min-height: 44px;
+    }
+    .delete-btn:hover { background: #ff1744; color: white; transform: none; }
+
+    /* Not logged in */
+    .not-logged-in { text-align: center; padding: 80px 20px; }
+    .not-logged-in h3 { font-size: 26px; letter-spacing: 2px; margin-bottom: 12px; }
+    .not-logged-in p  { color: #606060; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="messages.html" class="msg-nav-link">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="page-body"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+    refreshCartBadge();
+    typeof refreshWishlistBadge === "function" && refreshWishlistBadge();
+    typeof refreshNotifBadge    === "function" && refreshNotifBadge();
+    typeof refreshMessageBadge  === "function" && refreshMessageBadge();
+
+    window.onload = async function () {
+      let _u = null;
+      try { _u = await authGetUser(); } catch(e) {}
+      if (_u) localStorage.setItem("kts_user", JSON.stringify(_u));
+      var body = document.getElementById("page-body");
+      var user = getCurrentUser();
+
+      if (!user) {
+        body.innerHTML =
+          '<div class="not-logged-in">' +
+            '<h3>NOT LOGGED IN</h3>' +
+            '<p>Please log in to view your profile.</p>' +
+            '<a href="login.html" class="btn">Log In</a>' +
+            '&nbsp;&nbsp;' +
+            '<a href="signup.html" class="btn btn-outline">Sign Up</a>' +
+          '</div>';
+        return;
+      }
+
+      renderProfile(user);
+    };
+
+    function renderProfile(user) {
+      var body     = document.getElementById("page-body");
+      var initials = (user.name || "U").split(" ").map(function(w) { return w[0]; }).join("").substring(0,2).toUpperCase();
+      var roleClass = user.role === "owner" ? "role-owner" : user.role === "seller" ? "role-seller" : "role-buyer";
+      var roleLabel = user.role === "owner" ? "App Owner" : user.role === "seller" ? "Seller" : "Buyer";
+
+      /* Stats */
+      var orders    = getAllOrders().filter(function(o) { return o.buyerEmail === user.email; }).length;
+      var wishCount = getWishlist().length;
+      var allRevs   = JSON.parse(localStorage.getItem("reviews")) || {};
+      var myRevs    = 0;
+      Object.values(allRevs).forEach(function(arr) {
+        arr.forEach(function(r) { if (r.reviewerEmail === user.email) myRevs++; });
+      });
+
+      /* Avatar. check if custom saved */
+      var savedAvatar = localStorage.getItem("userAvatar_" + user.email) || "";
+      var avatarInner = savedAvatar
+        ? '<img src="' + savedAvatar + '" alt="Avatar">'
+        : initials;
+
+      var joinDate = localStorage.getItem("joinDate_" + user.email) || "";
+      if (!joinDate) {
+        joinDate = new Date().toISOString();
+        localStorage.setItem("joinDate_" + user.email, joinDate);
+      }
+      var joinStr = new Date(joinDate).toLocaleDateString("en-ZA", { month: "long", year: "numeric" });
+
+      body.innerHTML =
+        '<h2 style="margin-bottom:24px;">MY PROFILE</h2>' +
+        '<div class="profile-grid">' +
+
+          /* ── Left: avatar card ── */
+          '<div class="avatar-card">' +
+            '<div class="avatar-wrap">' +
+              '<div class="avatar-circle" id="avatar-circle">' + avatarInner + '</div>' +
+              '<button class="avatar-edit-btn" id="avatar-edit-btn" title="Change photo"></button>' +
+              '<input type="file" id="avatar-file" class="avatar-file-input" accept="image/*">' +
+            '</div>' +
+            '<div class="profile-name" id="display-name">' + (user.name || "User") + '</div>' +
+            '<div class="profile-email-display">' + (user.email || "") + '</div>' +
+            '<span class="role-badge ' + roleClass + '">' + roleLabel + '</span>' +
+            '<div class="join-date">Member since ' + joinStr + '</div>' +
+            '<div class="profile-stats">' +
+              '<div class="stat-item"><div class="stat-num">' + orders + '</div><div class="stat-lbl">Orders</div></div>' +
+              '<div class="stat-item"><div class="stat-num">' + myRevs + '</div><div class="stat-lbl">Reviews</div></div>' +
+              '<div class="stat-item"><div class="stat-num">' + wishCount + '</div><div class="stat-lbl">Wishlist</div></div>' +
+            '</div>' +
+            '<button class="btn" style="width:100%;margin-top:20px;background:transparent;border:1px solid #2a2a2a;color:#606060;" id="logout-btn">Log Out</button>' +
+          '</div>' +
+
+          /* ── Right: edit panels ── */
+          '<div>' +
+
+            /* Name */
+            '<div class="edit-card">' +
+              '<div class="edit-card-title">DISPLAY NAME</div>' +
+              '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                '<div class="field-label">Your Name</div>' +
+                '<input type="text" id="edit-name" value="' + (user.name || "") + '" placeholder="Your full name">' +
+                '<button type="button" class="btn" id="save-name-btn" style="align-self:flex-start;padding:10px 22px;font-size:14px;">Save Name</button>' +
+                '<div class="save-feedback" id="name-feedback"></div>' +
+              '</div>' +
+            '</div>' +
+
+            /* Email */
+            '<div class="edit-card">' +
+              '<div class="edit-card-title">EMAIL ADDRESS</div>' +
+              '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                '<div class="field-label">Email</div>' +
+                '<input type="email" id="edit-email" value="' + (user.email || "") + '" placeholder="your@email.com">' +
+                '<button type="button" class="btn" id="save-email-btn" style="align-self:flex-start;padding:10px 22px;font-size:14px;">Save Email</button>' +
+                '<div class="save-feedback" id="email-feedback"></div>' +
+              '</div>' +
+            '</div>' +
+
+            /* Password */
+            '<div class="edit-card">' +
+              '<div class="edit-card-title">CHANGE PASSWORD</div>' +
+              '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                '<div class="field-label">New Password</div>' +
+                '<input type="password" id="edit-password" placeholder="Enter new password">' +
+                '<div class="field-label">Confirm Password</div>' +
+                '<input type="password" id="edit-password-confirm" placeholder="Confirm new password">' +
+                '<button type="button" class="btn" id="save-password-btn" style="align-self:flex-start;padding:10px 22px;font-size:14px;">Update Password</button>' +
+                '<div class="save-feedback" id="password-feedback"></div>' +
+              '</div>' +
+            '</div>' +
+
+            /* Seller Banking Details - only for sellers/owners */
+            (user.role === 'seller' || user.role === 'owner' ?
+              '<div class="banking-card">' +
+                '<div class="banking-card-title">SELLER BANKING DETAILS</div>' +
+                '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                  '<div class="field-label">Bank Name</div>' +
+                  '<input type="text" id="bank-name" value="' + (user.bankName || '') + '" placeholder="e.g. FNB, Standard Bank, Capitec">' +
+                  '<div class="field-label">Account Number</div>' +
+                  '<input type="text" id="bank-account" value="' + (user.bankAccount || '') + '" placeholder="Your account number">' +
+                  '<div class="field-label">Account Holder Name</div>' +
+                  '<input type="text" id="bank-holder" value="' + (user.bankHolder || '') + '" placeholder="Name on the account">' +
+                  '<button type="button" class="btn" id="save-banking-btn" style="align-self:flex-start;padding:10px 22px;font-size:14px;">Save Banking Details</button>' +
+                  '<div class="save-feedback" id="banking-feedback"></div>' +
+                '</div>' +
+              '</div>'
+            : '') +
+
+            /* Danger zone */
+            '<div class="danger-card">' +
+              '<div class="danger-card-title">️ DANGER ZONE</div>' +
+              '<p>Deleting your account will remove your profile, wishlist, and saved data. Orders and reviews are retained for record-keeping. This cannot be undone.</p>' +
+              '<button type="button" class="delete-btn" id="delete-account-btn">Delete My Account</button>' +
+            '</div>' +
+
+          '</div>' +
+        '</div>';
+
+      /* ── Wire avatar upload ── */
+      document.getElementById("avatar-edit-btn").addEventListener("click", function () {
+        document.getElementById("avatar-file").click();
+      });
+      document.getElementById("avatar-file").addEventListener("change", function () {
+        var file = this.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          localStorage.setItem("userAvatar_" + user.email, reader.result);
+          var circle = document.getElementById("avatar-circle");
+          circle.innerHTML = '<img src="' + reader.result + '" alt="Avatar">';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      /* ── Save name ── */
+      document.getElementById("save-name-btn").addEventListener("click", function () {
+        var newName = document.getElementById("edit-name").value.trim();
+        var fb = document.getElementById("name-feedback");
+        if (!newName) { fb.textContent = "Name cannot be empty."; fb.className = "save-feedback error-feedback"; return; }
+        user.name = newName;
+        localStorage.setItem("kts_user", JSON.stringify(user));
+        document.getElementById("display-name").textContent = newName;
+        fb.textContent = "✔ Name updated!";
+        fb.className   = "save-feedback";
+        setTimeout(function() { fb.textContent = ""; }, 3000);
+      });
+
+      /* ── Save email ── */
+      document.getElementById("save-email-btn").addEventListener("click", function () {
+        var newEmail = document.getElementById("edit-email").value.trim();
+        var fb = document.getElementById("email-feedback");
+        if (!newEmail || !newEmail.includes("@")) {
+          fb.textContent = "Please enter a valid email.";
+          fb.className   = "save-feedback error-feedback";
+          return;
+        }
+        user.email = newEmail;
+        localStorage.setItem("kts_user", JSON.stringify(user));
+        fb.textContent = "✔ Email updated!";
+        fb.className   = "save-feedback";
+        setTimeout(function() { fb.textContent = ""; }, 3000);
+      });
+
+      /* ── Save password ── */
+      document.getElementById("save-password-btn").addEventListener("click", function () {
+        var pw1 = document.getElementById("edit-password").value;
+        var pw2 = document.getElementById("edit-password-confirm").value;
+        var fb  = document.getElementById("password-feedback");
+        if (!pw1) { fb.textContent = "Please enter a new password."; fb.className = "save-feedback error-feedback"; return; }
+        if (pw1.length < 6) { fb.textContent = "Password must be at least 6 characters."; fb.className = "save-feedback error-feedback"; return; }
+        if (pw1 !== pw2) { fb.textContent = "Passwords do not match."; fb.className = "save-feedback error-feedback"; return; }
+        /* Note: in a real app this would call an API. Here we note the change locally. */
+        user.passwordChanged = new Date().toISOString();
+        localStorage.setItem("kts_user", JSON.stringify(user));
+        document.getElementById("edit-password").value = "";
+        document.getElementById("edit-password-confirm").value = "";
+        fb.textContent = "✔ Password updated!";
+        fb.className   = "save-feedback";
+        setTimeout(function() { fb.textContent = ""; }, 3000);
+      });
+
+      /* ── Log out ── */
+      document.getElementById("logout-btn").addEventListener("click", function () {
+        localStorage.removeItem("kts_user");
+        localStorage.removeItem("token");
+        window.location.href = "index.html";
+      });
+
+      /* ── Delete account ── */
+      document.getElementById("delete-account-btn").addEventListener("click", function () {
+        if (!confirm("Are you sure you want to delete your account? This cannot be undone.")) return;
+        if (!confirm("Last warning. all your profile data will be deleted.")) return;
+        /* Clear user-specific data */
+        localStorage.removeItem("kts_user");
+        localStorage.removeItem("token");
+        localStorage.removeItem("userAvatar_" + user.email);
+        localStorage.removeItem("joinDate_" + user.email);
+        localStorage.removeItem("cart");
+        localStorage.removeItem(wishlistKey());
+        window.location.href = "index.html";
+      });
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

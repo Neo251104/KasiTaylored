@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>KasiTaylored — Database Seeder</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0a0a0a;
+      color: #f0f0f0;
+      font-family: Inter, sans-serif;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #2979ff;
+      margin-bottom: 6px;
+      font-size: 22px;
+    }
+
+    p {
+      color: #a0a0a0;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    .card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 14px;
+      color: #606060;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .log {
+      font-size: 13px;
+      line-height: 1.8;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .log .ok {
+      color: #00e676;
+    }
+
+    .log .err {
+      color: #ff1744;
+    }
+
+    .log .info {
+      color: #a0a0a0;
+    }
+
+    button {
+      padding: 14px 28px;
+      background: #2979ff;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 12px;
+      margin-bottom: 12px;
+    }
+
+    button:disabled {
+      background: #333;
+      color: #606060;
+      cursor: not-allowed;
+    }
+
+    button.danger {
+      background: #c62828;
+    }
+
+    .summary {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 14px 20px;
+      text-align: center;
+    }
+
+    .stat .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: #2979ff;
+    }
+
+    .stat .lbl {
+      font-size: 12px;
+      color: #606060;
+      margin-top: 4px;
+    }
+
+    #status-bar {
+      padding: 12px 16px;
+      border-radius: 7px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: none;
+    }
+
+    #status-bar.running {
+      background: rgba(41, 121, 255, 0.1);
+      border: 1px solid #2979ff;
+      color: #2979ff;
+      display: block;
+    }
+
+    #status-bar.done {
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid #00e676;
+      color: #00e676;
+      display: block;
+    }
+
+    #status-bar.error {
+      background: rgba(255, 23, 68, 0.1);
+      border: 1px solid #ff1744;
+      color: #ff1744;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1> KasiTaylored Studio — Database Seeder</h1>
+
+  <p>
+    Opens in your browser. Inserts real product data directly into your
+    Supabase database using your owner account.
+  </p>
+
+  <div id="status-bar"></div>
+
+  <div class="summary">
+
+    <div class="stat">
+      <div class="num" id="cnt-products">0</div>
+      <div class="lbl">Products</div>
+    </div>
+
+    <div class="stat">
+      <div class="num" id="cnt-codes">0</div>
+      <div class="lbl">Discount Codes</div>
+    </div>
+
+    <div class="stat">
+      <div class="num" id="cnt-brand">0</div>
+      <div class="lbl">Brand Profile</div>
+    </div>
+
+  </div>
+
+  <button id="seed-btn" onclick="runSeed()">
+    Seed Database
+  </button>
+
+  <button id="check-btn" onclick="checkAuth()">
+    Check Auth First
+  </button>
+
+  <div class="card">
+    <h3>Log</h3>
+    <div class="log" id="log">Waiting to start...</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <script>
+
+    const SUPABASE_URL = "https://bswlamvaqfubboharbhp.supabase.co";
+
+    const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+    const sb = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const PRODUCTS = [
+
+      { name:"Urban Hoodie",           price:350, category:"hoodies",     quantity:15, description:"Premium heavyweight hoodie with township-inspired embroidery. Oversized fit, kangaroo pocket, ribbed cuffs.", sizes:["S","M","L","XL"] },
+
+      { name:"Kasi Street Tee",        price:180, category:"tees",        quantity:25, description:"Bold graphic tee screen-printed with original KasiTaylored artwork. 100% cotton, relaxed fit.", sizes:["S","M","L","XL","XXL"] },
+
+      { name:"Township Joggers",       price:280, category:"bottoms",     quantity:20, description:"Slim-tapered joggers with elastic waistband and side zip pockets. Comfortable all-day wear.", sizes:["S","M","L","XL"] },
+
+      { name:"Drip Jacket",            price:550, category:"jackets",     quantity:10, description:"Limited edition windbreaker with reflective KasiTaylored logo. Water-resistant shell, mesh lining.", sizes:["M","L","XL"] },
+
+      { name:"Township Cap",           price:120, category:"accessories", quantity:30, description:"6-panel structured cap with embroidered KasiTaylored Studio logo. One size fits all.", sizes:["One Size"] },
+
+      { name:"Kasi Cargo Pants",       price:420, category:"bottoms",     quantity:12, description:"Multi-pocket cargo pants with adjustable ankle ties. Durable canvas fabric.", sizes:["S","M","L","XL"] },
+
+      { name:"Hustle Crewneck",        price:320, category:"hoodies",     quantity:18, description:"Classic crewneck sweatshirt with township hustle slogan. Fleece-lined interior.", sizes:["S","M","L","XL","XXL"] },
+
+      { name:"Kasi Bucket Hat",        price:150, category:"accessories", quantity:25, description:"Wide-brim bucket hat with tonal embroidery. Packable and lightweight.", sizes:["One Size"] },
+
+      { name:"Urban Longline Tee",     price:220, category:"tees",        quantity:20, description:"Extended-length tee with curved hem and side slits. Heavyweight premium cotton.", sizes:["S","M","L","XL"] },
+
+      { name:"Stealth Bomber",         price:680, category:"jackets",     quantity:8,  description:"Premium satin bomber jacket with embroidered back patch. Ribbed collar and cuffs.", sizes:["M","L","XL"] },
+
+      { name:"Kasi Shorts",            price:200, category:"bottoms",     quantity:22, description:"Relaxed-fit shorts with drawstring waist and back pocket. Breathable cotton blend.", sizes:["S","M","L","XL"] },
+
+      { name:"Gold Chain Necklace",    price:95,  category:"accessories", quantity:40, description:"Chunky gold-tone rope chain, 60cm length. Stainless steel with anti-tarnish coating.", sizes:["One Size"] },
+
+      { name:"Township Tracksuit Top", price:300, category:"hoodies",     quantity:14, description:"Zip-up track jacket with contrast panel design. Moisture-wicking fabric.", sizes:["S","M","L","XL"] },
+
+      { name:"Kasi Denim Jeans",       price:480, category:"bottoms",     quantity:16, description:"Slim-fit denim with subtle distressing at knee. Dark indigo wash.", sizes:["28","30","32","34","36"] },
+
+      { name:"Reflective Crossbody",   price:250, category:"accessories", quantity:20, description:"Compact crossbody bag with reflective strip detail. Multiple zip compartments.", sizes:["One Size"] }
+
+    ];
+
+    const DISCOUNT_CODES = [
+
+      { code:"KASI10",    type:"percent",  value:10, min_order:200,  expiry_date:"2026-12-31", usage_limit:100, active:true, created_by:"owner" },
+
+      { code:"WELCOME20", type:"percent",  value:20, min_order:300,  expiry_date:"2026-12-31", usage_limit:50,  active:true, created_by:"owner" },
+
+      { code:"FREESHIP",  type:"shipping", value:0,  min_order:500,  expiry_date:"2026-12-31", usage_limit:200, active:true, created_by:"owner" },
+
+      { code:"DRIP50",    type:"fixed",    value:50, min_order:400,  expiry_date:"2026-09-30", usage_limit:30,  active:true, created_by:"owner" }
+
+    ];
+
+    function log(msg, type = "info") {
+
+      const el = document.getElementById("log");
+
+      if (el.textContent === "Waiting to start...") {
+        el.innerHTML = "";
+      }
+
+      el.innerHTML += `<div class="${type}">${msg}</div>`;
+
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function status(msg, type) {
+
+      const el = document.getElementById("status-bar");
+
+      el.textContent = msg;
+
+      el.className = "";
+
+      el.classList.add(type);
+    }
+
+    function setCount(id, value) {
+
+      document.getElementById(id).textContent = value;
+    }
+
+    async function checkAuth() {
+
+      log("Checking auth session...", "info");
+
+      const {
+        data: { user },
+        error: authError
+      } = await sb.auth.getUser();
+
+      if (authError) {
+
+        log(" Auth error: " + authError.message, "err");
+
+        status("Authentication failed", "error");
+
+        return null;
+      }
+
+      if (!user) {
+
+        log(" Not logged in. Open kasitayloredstudio.co.za first, log in, then come back and run this page.", "err");
+
+        status("Not logged in — log in first", "error");
+
+        return null;
+      }
+
+      log(` Logged in as: ${user.email} (${user.id})`, "ok");
+
+      const {
+        data: profile,
+        error: profileError
+      } = await sb
+        .from("profiles")
+        .select("role,name")
+        .eq("id", user.id)
+        .single();
+
+      if (profileError) {
+
+        log(" Profile fetch error: " + profileError.message, "err");
+
+        status("Profile fetch failed", "error");
+
+        return null;
+      }
+
+      if (!profile) {
+
+        log(" No profile found in database.", "err");
+
+        return null;
+      }
+
+      log(`✔ Role: ${profile.role} | Name: ${profile.name}`, "ok");
+
+      if (!["owner", "seller"].includes(profile.role)) {
+
+        log(" Your role is '" + profile.role + "'. Run the fix-rls-and-role.sql in Supabase SQL Editor first.", "err");
+
+        status("Wrong role — run fix-rls-and-role.sql first", "error");
+
+        return null;
+      }
+
+      status("Auth OK — ready to seed", "done");
+
+      return {
+        user,
+        profile
+      };
+    }
+
+    async function runSeed() {
+
+      const btn = document.getElementById("seed-btn");
+
+      btn.disabled = true;
+
+      document.getElementById("log").innerHTML = "";
+
+      status("Seeding database...", "running");
+
+      try {
+
+        const auth = await checkAuth();
+
+        if (!auth) {
+
+          btn.disabled = false;
+
+          return;
+        }
+
+        const { user } = auth;
+
+        log("Setting up brand profile...", "info");
+
+        const { error: bpErr } = await sb.from("brand_profiles").upsert({
+
+          seller_id: user.id,
+          seller_name: "KasiTaylored Studio",
+          brand_name: "KasiTaylored Studio",
+          slug: "kasitaylored",
+          tagline: "Authentic township fashion. Built different.",
+          bio: "KasiTaylored Studio is a township-born fashion brand creating authentic streetwear for the culture. Every piece tells a story.",
+          location: "Johannesburg, Gauteng",
+          instagram: "@kasitaylored"
+
+        }, {
+          onConflict: "seller_id"
+        });
+
+        if (bpErr) {
+
+          log(" Brand profile error: " + bpErr.message, "err");
+
+        } else {
+
+          log(" Brand profile created", "ok");
+
+          setCount("cnt-brand", 1);
+        }
+
+        log("Inserting " + PRODUCTS.length + " products...", "info");
+
+        let productCount = 0;
+
+        for (const p of PRODUCTS) {
+
+          const { error } = await sb.from("products").insert({
+
+            seller_id: user.id,
+            seller_name: "KasiTaylored Studio",
+            name: p.name,
+            price: p.price,
+            category: p.category,
+            quantity: p.quantity,
+            description: p.description,
+            sizes: p.sizes,
+            status: "active"
+
+          });
+
+          if (error) {
+
+            log(` ${p.name}: ${error.message}`, "err");
+
+          } else {
+
+            log(`✔ ${p.name} — R${p.price}`, "ok");
+
+            productCount++;
+
+            setCount("cnt-products", productCount);
+          }
+        }
+
+        log("Inserting discount codes...", "info");
+
+        let codeCount = 0;
+
+        for (const c of DISCOUNT_CODES) {
+
+          const { error } = await sb.from("discount_codes").upsert(c, {
+
+            onConflict: "code"
+
+          });
+
+          if (error) {
+
+            log(` ${c.code}: ${error.message}`, "err");
+
+          } else {
+
+            log(` ${c.code} (${c.type} — ${c.value}${c.type === "percent" ? "%" : "fixed"})`, "ok");
+
+            codeCount++;
+
+            setCount("cnt-codes", codeCount);
+          }
+        }
+
+        log("", "info");
+
+        log(` Seeding complete! ${productCount} products, ${codeCount} discount codes inserted.`, "ok");
+
+        log("Go to your site → Shop page to see the products.", "info");
+
+        status(`Done — ${productCount} products + ${codeCount} codes inserted`, "done");
+
+      } catch (err) {
+
+        log(" Seeder crashed: " + err.message, "err");
+
+        status("Seeder crashed", "error");
+      }
+
+      btn.disabled = false;
+    }
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .notif-page-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .inbox-panel {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .panel-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 1.5px;
+      color: #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .panel-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 20px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .panel-title.blue::before { background: #2979ff; }
+    .panel-title.gold::before { background: #ffd600; }
+
+    .inbox-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border: 1px solid #1a1a1a;
+      background: #111;
+      position: relative;
+    }
+    .notif-item.unread {
+      background: #111820;
+      border-color: rgba(41,121,255,0.2);
+    }
+    .notif-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .notif-icon.order  { background: rgba(41,121,255,0.12); }
+    .notif-icon.status { background: rgba(0,230,118,0.1); }
+    .notif-icon.review { background: rgba(255,214,0,0.1); }
+    .notif-icon.stock  { background: rgba(255,23,68,0.1); }
+    .notif-icon.seller { background: rgba(179,136,255,0.1); }
+    .notif-body    { flex: 1; min-width: 0; }
+    .notif-title   { font-size: 13px; font-weight: 700; color: #f0f0f0; margin-bottom: 3px; }
+    .notif-summary { font-size: 12px; color: #606060; line-height: 1.5; }
+    .notif-date    { font-size: 11px; color: #a0a0a0; margin-top: 4px; }
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      background: #2979ff;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .dismiss-btn {
+      background: transparent;
+      border: none;
+      color: #f0f0f0;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      min-height: unset;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .dismiss-btn:hover { color: #ff1744; transform: none; }
+
+    .empty-notifs { text-align: center; padding: 48px 20px; }
+    .empty-notifs .bell-big { font-size: 48px; margin-bottom: 12px; display: block; color: #2a2a2a; }
+    .empty-notifs p { color: #606060; font-size: 14px; }
+
+    .mark-read-btn {
+      background: transparent;
+      border: 1px solid #2a2a2a;
+      color: #606060;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: color 0.2s, border-color 0.2s;
+      min-height: 34px;
+    }
+    .mark-read-btn:hover { color: #f0f0f0; border-color: #3a3a3a; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link"> <span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="margin-bottom:24px;">NOTIFICATIONS</h2>
+
+    <div class="notif-page-grid">
+
+      <!-- LEFT: Inbox -->
+      <div class="inbox-panel">
+        <div class="inbox-header">
+          <div class="panel-title blue">INBOX</div>
+          <button class="mark-read-btn" id="mark-read-btn">Mark all read</button>
+        </div>
+        <div id="notif-list"></div>
+      </div>
+
+
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    /* ── Nav toggle ── */
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+
+    refreshCartBadge();
+    typeof refreshWishlistBadge === "function" && refreshWishlistBadge();
+    typeof refreshNotifBadge    === "function" && refreshNotifBadge();
+
+    var ICONS = { order:"", status:"", review:"⭐", stock:"️", seller:"" };
+
+    window.onload = function () {
+      renderInbox();
+    };
+
+    /* ── Inbox ── */
+    function renderInbox() {
+      var container = document.getElementById("notif-list");
+      var notifs = getNotifications();
+
+      if (notifs.length === 0) {
+        container.innerHTML =
+          '<div class="empty-notifs">' +
+            '<span class="bell-big"></span>' +
+            '<p>No notifications yet. They will appear here when events happen.</p>' +
+          '</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+      notifs.forEach(function(n) {
+        var dateStr = new Date(n.date).toLocaleString("en-ZA", {
+          day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"
+        });
+
+        var item = document.createElement("div");
+        item.className = "notif-item" + (n.read ? "" : " unread");
+        item.id = "ni-" + n.id;
+
+        var icon = document.createElement("div");
+        icon.className = "notif-icon " + n.type;
+        icon.textContent = ICONS[n.type] || "";
+
+        var body = document.createElement("div");
+        body.className = "notif-body";
+        body.innerHTML =
+          '<div class="notif-title">' + n.title + '</div>' +
+          '<div class="notif-summary">' + n.body + '</div>' +
+          '<div class="notif-date">' + dateStr + '</div>';
+
+        var dismiss = document.createElement("button");
+        dismiss.className = "dismiss-btn";
+        dismiss.textContent = "✕";
+        dismiss.title = "Dismiss";
+        dismiss.setAttribute("data-id", n.id);
+
+        item.appendChild(icon);
+        item.appendChild(body);
+        if (!n.read) {
+          var dot = document.createElement("div");
+          dot.className = "unread-dot";
+          item.appendChild(dot);
+        }
+        item.appendChild(dismiss);
+        container.appendChild(item);
+      });
+
+      /* Wire dismiss buttons */
+      container.querySelectorAll(".dismiss-btn").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          handleDeleteNotif(this.getAttribute("data-id"));
+        });
+      });
+    }
+
+    document.getElementById("mark-read-btn").addEventListener("click", function() {
+      markAllRead();
+      renderInbox();
+    });
+
+    function handleDeleteNotif(id) {
+      deleteNotification(id);
+      var el = document.getElementById("ni-" + id);
+      if (el) {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.2s";
+        setTimeout(function() {
+          el.remove();
+          if (getNotifications().length === 0) renderInbox();
+        }, 200);
+      }
+    }
+
+  </script>
+  <script src="shared.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+      var u = null; try { u = JSON.parse(localStorage.getItem('kts_user')); } catch(e) {}
+      if (!u || u.role !== 'owner') return;
+      var requests = []; try { requests = JSON.parse(localStorage.getItem('ownerSellerRequests') || '[]'); } catch(e) {}
+      var panel = document.getElementById('seller-requests-panel');
+      var list  = document.getElementById('seller-requests-list');
+      if (!requests.length || !panel || !list) return;
+      panel.style.display = 'block';
+      list.innerHTML = requests.map(function(r, i) {
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1a1a1a;flex-wrap:wrap;gap:8px;">' +
+          '<div>' +
+            '<div style="font-size:14px;font-weight:700;color:#f0f0f0;">' + r.name + '</div>' +
+            '<div style="font-size:12px;color:#606060;">' + r.email + ' • ' + new Date(r.date).toLocaleDateString('en-ZA') + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<span style="font-size:12px;background:rgba(255,214,0,0.1);color:#ffd600;padding:4px 10px;border-radius:12px;border:1px solid rgba(255,214,0,0.3);">Pending Review</span>' +
+            '<button onclick="(function(){var r=JSON.parse(localStorage.getItem('ownerSellerRequests')||'[]');r.splice(' + i + ',1);localStorage.setItem('ownerSellerRequests',JSON.stringify(r));location.reload();})()" style="background:transparent;border:1px solid #2a2a2a;color:#606060;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;min-height:unset;">Dismiss</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    });
+  </script>
+  <script>
+    /* ── PayFast settings ── */
+    (function() {
+      var PF_KEY = "kts_payfast_config";
+      function loadPF() {
+        try { return JSON.parse(localStorage.getItem(PF_KEY)) || {}; } catch(e) { return {}; }
+      }
+      var pf = loadPF();
+      var mid  = document.getElementById("pf-merchant-id");
+      var mkey = document.getElementById("pf-merchant-key");
+      var toggle = document.getElementById("pf-live-toggle");
+      var thumb  = document.getElementById("pf-toggle-thumb");
+      var modeLabel = document.getElementById("pf-mode-label");
+      if (!mid) return;
+
+      /* Pre-fill */
+      if (pf.merchantId)  mid.value  = pf.merchantId;
+      if (pf.merchantKey) mkey.value = pf.merchantKey;
+      var isLive = !!pf.live;
+      function updateToggle() {
+        if (!toggle) return;
+        toggle.style.background    = isLive ? "#00e676" : "#2a2a2a";
+        thumb.style.transform      = isLive ? "translateX(20px)" : "translateX(0)";
+        thumb.style.background     = isLive ? "white" : "#606060";
+        if (modeLabel) modeLabel.textContent = isLive ? "Mode: Live (Real Payments)" : "Mode: Sandbox (Test)";
+        if (modeLabel) modeLabel.style.color  = isLive ? "#00e676" : "#f0f0f0";
+      }
+      updateToggle();
+
+      if (toggle) toggle.addEventListener("click", function() {
+        isLive = !isLive;
+        updateToggle();
+      });
+
+      var saveBtn = document.getElementById("save-payfast-btn");
+      var savedEl = document.getElementById("payfast-saved");
+      if (saveBtn) saveBtn.addEventListener("click", function() {
+        var config = {
+          merchantId:  mid.value.trim(),
+          merchantKey: mkey.value.trim(),
+          live:        isLive
+        };
+        if (!config.merchantId || !config.merchantKey) {
+          if (savedEl) { savedEl.textContent = "Please enter both Merchant ID and Merchant Key."; savedEl.style.color = "#ff1744"; }
+          return;
+        }
+        localStorage.setItem(PF_KEY, JSON.stringify(config));
+        if (savedEl) { savedEl.textContent = "✔ PayFast settings saved!"; savedEl.style.color = "#00e676"; }
+        setTimeout(function() { if (savedEl) savedEl.textContent = ""; }, 3000);
+      });
+    })();
+  </script>
+
+</body>
+</html>

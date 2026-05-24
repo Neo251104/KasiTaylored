@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .featured-section {
+      margin-top: 40px;
+    }
+    .featured-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .featured-header h3 {
+      font-size: 22px;
+      letter-spacing: 2px;
+      color: #f0f0f0;
+    }
+    .owner-manage-btn {
+      padding: 8px 18px;
+      background: rgba(41,121,255,0.12);
+      border: 1px solid rgba(41,121,255,0.3);
+      color: #448aff;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+    .owner-manage-btn:hover { background: #2979ff; color: white; }
+
+    /* Owner management panel */
+    .featured-manager {
+      display: none;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .featured-manager.open { display: block; }
+    .featured-manager h4 {
+      color: #2979ff;
+      font-size: 16px;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    .add-featured-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .add-featured-form input {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 14px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      color: #f0f0f0;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+    }
+    .add-featured-form input:focus { outline: none; border-color: #2979ff; }
+    .add-featured-form input::placeholder { color: #606060; }
+    .add-featured-form button {
+      padding: 10px 18px;
+      background: #2979ff;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      white-space: nowrap;
+    }
+    .add-featured-form button:hover { background: #448aff; }
+    .featured-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .featured-item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #0f0f0f;
+      border: 1px solid #2a2a2a;
+      border-radius: 7px;
+    }
+    .featured-item-img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 5px;
+      background: #1a1a1a;
+      flex-shrink: 0;
+    }
+    .featured-item-info { flex: 1; }
+    .featured-item-name { font-size: 14px; font-weight: 700; color: #f0f0f0; }
+    .featured-item-meta { font-size: 12px; color: #606060; margin-top: 2px; }
+    .remove-featured-btn {
+      padding: 5px 12px;
+      background: rgba(255,23,68,0.1);
+      border: 1px solid rgba(255,23,68,0.3);
+      color: #ff5252;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .remove-featured-btn:hover { background: #ff1744; color: white; border-color: #ff1744; }
+
+    /* Featured product cards on homepage */
+    #featured-products-grid .product-card {
+      cursor: pointer;
+    }
+    .empty-featured {
+      text-align: center;
+      padding: 40px 20px;
+      color: #606060;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div id="kts-splash"><img src="logo.jpeg" alt="KasiTaylored Studio"></div>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="orders.html">My Orders</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-accent"> Township Fashion</div>
+      <h2>Authentic Township Fashion</h2>
+      <p>Discover unique fashion designed by local South African creators.</p>
+      <a class="btn" href="portfolio.html">Shop Now</a>
+    </section>
+
+    <!-- FEATURED PRODUCTS SECTION -->
+    <div class="featured-section">
+      <div class="featured-header">
+        <h3>FEATURED PRODUCTS</h3>
+        <!-- Only visible to owner -->
+        <button class="owner-manage-btn" id="manage-featured-btn" style="display:none;" onclick="toggleFeaturedManager()">
+           Manage Featured
+        </button>
+      </div>
+
+      <!-- Owner management panel (hidden by default) -->
+      <div class="featured-manager" id="featured-manager">
+        <h4>MANAGE FEATURED PRODUCTS</h4>
+        <p style="font-size:13px;color:#606060;margin-bottom:14px;">Search for products from your Supabase database and pin them to the homepage.</p>
+
+        <div class="add-featured-form">
+          <input type="text" id="featured-search-input" placeholder="Search product name..." oninput="searchFeaturedProducts()">
+        </div>
+
+        <!-- Search results dropdown -->
+        <div id="featured-search-results" style="margin-bottom:16px;"></div>
+
+        <!-- Current featured list -->
+        <p style="font-size:13px;font-weight:700;color:#a0a0a0;margin-bottom:10px;letter-spacing:0.5px;">CURRENTLY FEATURED</p>
+        <div class="featured-items-list" id="featured-items-list">
+          <p style="color:#606060;font-size:13px;">No featured products yet.</p>
+        </div>
+      </div>
+
+      <!-- Featured products grid -->
+      <div class="grid" id="featured-products-grid">
+        <div class="empty-featured">
+          <p style="font-size:32px;margin-bottom:10px;"></p>
+          Loading featured products...
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js" defer></script>
+
+  <script>
+    /* ── FEATURED PRODUCTS MANAGEMENT ──
+       Featured product IDs stored in localStorage under "featuredProductIds"
+       Owner can search Supabase products and pin/unpin them here.
+    ── */
+
+    var _allProducts = []; /* cached for search */
+
+    document.addEventListener('DOMContentLoaded', function() {
+      /* Nav toggle */
+      var toggle = document.querySelector('.nav-toggle');
+      if (toggle) toggle.addEventListener('click', function() { document.querySelector('nav').classList.toggle('open'); });
+
+      /* Profile nav */
+      var u = null; try { u = JSON.parse(localStorage.getItem('kts_user')); } catch(e) {}
+      var el = document.getElementById('profile-nav-link');
+      if (el && u && u.name) { el.textContent = u.name.split(' ')[0]; el.href = 'profile.html'; }
+
+      /* Show manage button for owner */
+      if (u && u.role === 'owner') {
+        var btn = document.getElementById('manage-featured-btn');
+        if (btn) btn.style.display = 'inline-block';
+      }
+
+      /* Load featured products */
+      loadFeaturedProducts();
+    });
+
+    function getFeaturedIds() {
+      try { return JSON.parse(localStorage.getItem('featuredProductIds') || '[]'); } catch { return []; }
+    }
+
+    function saveFeaturedIds(ids) {
+      localStorage.setItem('featuredProductIds', JSON.stringify(ids));
+    }
+
+    function toggleFeaturedManager() {
+      var panel = document.getElementById('featured-manager');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        loadFeaturedManagerList();
+        /* Pre-load all products for search */
+        sbGetProducts().then(function(products) {
+          _allProducts = products || [];
+        }).catch(function() {});
+      }
+    }
+
+    async function loadFeaturedProducts() {
+      var grid = document.getElementById('featured-products-grid');
+      if (!grid) return;
+
+      var ids = getFeaturedIds();
+
+      try {
+        var allProducts = await sbGetProducts();
+        _allProducts = allProducts || [];
+        window._shopProducts = allProducts; /* make available for addToCart */
+
+        var featured = ids.length > 0
+          ? allProducts.filter(function(p) { return ids.includes(String(p.id)); })
+          : allProducts.slice(0, 4); /* default: show first 4 if none pinned */
+
+        if (featured.length === 0) {
+          grid.innerHTML = '<div class="empty-featured"><p style="font-size:32px;margin-bottom:10px;"></p>No featured products yet. <a href="portfolio.html" style="color:#2979ff;">Browse the shop</a></div>';
+          return;
+        }
+
+        grid.innerHTML = featured.map(function(p) {
+          var img = (p.images && p.images[0]) ? p.images[0] : (p.image || '');
+          var sizes = p.sizes && p.sizes.length > 0 ? p.sizes : [];
+          var sizeHTML = sizes.length > 0
+            ? '<div class="size-picker" data-product-id="' + p.id + '" style="display:flex;flex-wrap:wrap;gap:4px;margin:5px 0;">' +
+              sizes.map(function(s) { return '<button type="button" class="size-btn" data-size="' + s + '" style="padding:2px 8px;font-size:11px;border:1px solid #3a3a3a;border-radius:4px;background:#1a1a1a;color:#a0a0a0;cursor:pointer;">' + s + '</button>'; }).join('') +
+              '</div>'
+            : '';
+          return '<div class="product-card" data-category="' + (p.category||'') + '" data-price="' + p.price + '">' +
+            '<a href="product.html?id=' + p.id + '&source=seller" style="text-decoration:none;color:inherit;">' +
+            (img ? '<img src="' + img + '" alt="' + p.name + '">' : '<div style="width:100%;height:200px;background:#1a1a1a;border-radius:6px;"></div>') +
+            '<span class="cat-badge">' + (p.category||'') + '</span>' +
+            '<h3>' + p.name + '</h3></a>' +
+            sizeHTML +
+            '<p>R' + p.price + '</p>' +
+            '<div class="card-actions">' +
+            '<button type="button" class="btn feat-cart-btn" data-id="' + p.id + '">Add to Cart</button>' +
+            '</div></div>';
+        }).join('');
+
+        /* Wire size pickers */
+        grid.querySelectorAll('.size-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var picker = this.closest('.size-picker');
+            picker.querySelectorAll('.size-btn').forEach(function(b) { b.style.background='#1a1a1a'; b.style.color='#a0a0a0'; b.style.borderColor='#3a3a3a'; });
+            this.style.background='#2979ff'; this.style.color='#fff'; this.style.borderColor='#2979ff';
+            picker.dataset.selected = this.dataset.size;
+          });
+        });
+
+        /* Wire add to cart */
+        grid.querySelectorAll('.feat-cart-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var id = this.dataset.id;
+            var card = this.closest('.product-card');
+            var picker = card ? card.querySelector('.size-picker') : null;
+            var size = picker ? (picker.dataset.selected || '') : '';
+            var prod = (_allProducts || []).find(function(p) { return String(p.id) === String(id); });
+            if (prod && prod.sizes && prod.sizes.length > 0 && !size) { showToast('Please select a size first.', 'warn'); return; }
+            addToCart(id, 'seller', size);
+          });
+        });
+
+      } catch(err) {
+        grid.innerHTML = '<div class="empty-featured"><a href="portfolio.html" style="color:#2979ff;">Browse all products →</a></div>';
+      }
+    }
+
+    function loadFeaturedManagerList() {
+      var ids = getFeaturedIds();
+      var list = document.getElementById('featured-items-list');
+      if (!list) return;
+
+      if (ids.length === 0) {
+        list.innerHTML = '<p style="color:#606060;font-size:13px;">No featured products pinned yet.</p>';
+        return;
+      }
+
+      var featured = _allProducts.filter(function(p) { return ids.includes(String(p.id)); });
+      if (featured.length === 0) { list.innerHTML = '<p style="color:#606060;font-size:13px;">No featured products pinned yet.</p>'; return; }
+
+      list.innerHTML = featured.map(function(p) {
+        var img = (p.images && p.images[0]) ? p.images[0] : (p.image || '');
+        return '<div class="featured-item-row">' +
+          (img ? '<img src="' + img + '" alt="' + p.name + '" class="featured-item-img">' : '<div class="featured-item-img"></div>') +
+          '<div class="featured-item-info">' +
+            '<div class="featured-item-name">' + p.name + '</div>' +
+            '<div class="featured-item-meta">R' + p.price + ' · ' + (p.category||'') + ' · Stock: ' + p.quantity + '</div>' +
+          '</div>' +
+          '<button class="remove-featured-btn" onclick="removeFeatured(\'' + p.id + '\')">Remove</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function searchFeaturedProducts() {
+      var q = document.getElementById('featured-search-input').value.trim().toLowerCase();
+      var results = document.getElementById('featured-search-results');
+      if (!q || q.length < 2) { results.innerHTML = ''; return; }
+
+      var matches = _allProducts.filter(function(p) {
+        return p.name.toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q);
+      }).slice(0, 6);
+
+      if (matches.length === 0) { results.innerHTML = '<p style="color:#606060;font-size:13px;padding:8px 0;">No products found.</p>'; return; }
+
+      var ids = getFeaturedIds();
+      results.innerHTML = '<div style="display:flex;flex-direction:column;gap:6px;">' +
+        matches.map(function(p) {
+          var img = (p.images && p.images[0]) ? p.images[0] : (p.image || '');
+          var pinned = ids.includes(String(p.id));
+          return '<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:7px;">' +
+            (img ? '<img src="' + img + '" style="width:36px;height:36px;object-fit:cover;border-radius:4px;background:#1a1a1a;">' : '<div style="width:36px;height:36px;background:#1a1a1a;border-radius:4px;"></div>') +
+            '<div style="flex:1;"><div style="font-size:14px;font-weight:700;color:#f0f0f0;">' + p.name + '</div>' +
+            '<div style="font-size:12px;color:#606060;">R' + p.price + ' · ' + (p.category||'') + '</div></div>' +
+            (pinned
+              ? '<span style="font-size:12px;color:#00e676;font-weight:700;">✔ Pinned</span>'
+              : '<button onclick="addFeatured(\'' + p.id + '\')" style="padding:5px 12px;background:#2979ff;border:none;color:white;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;">+ Pin</button>') +
+          '</div>';
+        }).join('') +
+      '</div>';
+    }
+
+    function addFeatured(productId) {
+      var ids = getFeaturedIds();
+      if (!ids.includes(String(productId))) {
+        ids.push(String(productId));
+        saveFeaturedIds(ids);
+        showToast('Added to featured!');
+      }
+      loadFeaturedManagerList();
+      loadFeaturedProducts();
+      searchFeaturedProducts();
+    }
+
+    function removeFeatured(productId) {
+      var ids = getFeaturedIds().filter(function(id) { return id !== String(productId); });
+      saveFeaturedIds(ids);
+      showToast('Removed from featured.', 'warn');
+      loadFeaturedManagerList();
+      loadFeaturedProducts();
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

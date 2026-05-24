@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .signup-page {
+      min-height: 70vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .signup-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      padding: 40px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+    .signup-card h2 {
+      font-size: 28px;
+      letter-spacing: 3px;
+      margin-bottom: 24px;
+      color: #f0f0f0;
+    }
+    .role-toggle {
+      display: flex;
+      gap: 0;
+      margin-bottom: 22px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #2a2a2a;
+    }
+    .role-btn {
+      flex: 1;
+      padding: 12px;
+      background: #1a1a1a;
+      color: #606060;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+    .role-btn:first-child { border-right: 1px solid #2a2a2a; }
+    .role-btn.active { background: #2979ff; color: white; }
+    .role-btn:hover:not(.active) { background: #222; color: #f0f0f0; }
+    .signup-card input[type="text"],
+    .signup-card input[type="email"],
+    .signup-card input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      color: #f0f0f0;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      display: block;
+      box-sizing: border-box;
+    }
+    .signup-card input:focus {
+      outline: none;
+      border-color: #2979ff;
+      box-shadow: 0 0 0 3px rgba(41,121,255,0.15);
+    }
+    .signup-card input::placeholder { color: #606060; }
+    .signup-card button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      background: #2979ff;
+      border: none;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 4px;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.2s;
+    }
+    .signup-card button[type="submit"]:hover { background: #448aff; }
+    .signup-card button[type="submit"]:disabled { background: #333; color: #666; cursor: not-allowed; }
+    #signupMessage {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 20px;
+    }
+    .signup-card p { color: #606060; font-size: 14px; margin-top: 16px; }
+    .signup-card a { color: #2979ff; }
+    .role-hint {
+      font-size: 12px;
+      color: #606060;
+      margin-bottom: 18px;
+      min-height: 16px;
+      transition: color 0.2s;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="messages.html" class="msg-nav-link">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="signup-page">
+    <div class="signup-card">
+      <h2>CREATE ACCOUNT</h2>
+
+      <!-- Role toggle -->
+      <div class="role-toggle" role="group" aria-label="Account type">
+        <button type="button" class="role-btn active" id="btn-buyer" onclick="setRole('buyer')"> I'm a Buyer</button>
+        <button type="button" class="role-btn" id="btn-seller" onclick="setRole('seller')"> I'm a Seller</button>
+      </div>
+      <p class="role-hint" id="role-hint">Browse and purchase from local kasi designers.</p>
+
+      <form id="signupForm">
+        <!-- Hidden role field -->
+        <input type="hidden" id="selectedRole" value="buyer">
+
+        <input type="text"     id="name"     placeholder="Full Name"              required>
+        <input type="email"    id="email"    placeholder="Email Address"          required>
+        <div class="pw-wrap"><input type="password" id="password" placeholder="Password (min 6 chars)" required><span class="pw-eye" id="pw-eye-signup"></span></div>
+        <button type="submit" id="submitBtn">Sign Up</button>
+      </form>
+
+      <div id="signupMessage"></div>
+      <p>Already have an account? <a href="login.html">Login</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+
+    /* Role toggle */
+    function setRole(role) {
+      document.getElementById('selectedRole').value = role;
+      document.getElementById('btn-buyer').classList.toggle('active', role === 'buyer');
+      document.getElementById('btn-seller').classList.toggle('active', role === 'seller');
+      document.getElementById('role-hint').textContent = role === 'seller'
+        ? 'List your products and grow your kasi brand.'
+        : 'Browse and purchase from local kasi designers.';
+    }
+
+    /* Signup form */
+    document.getElementById('signupForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var name     = document.getElementById('name').value.trim();
+      var email    = document.getElementById('email').value.trim();
+      var password = document.getElementById('password').value;
+      var role     = document.getElementById('selectedRole').value;
+      var msg      = document.getElementById('signupMessage');
+      var btn      = document.getElementById('submitBtn');
+
+      if (!name || !email || !password) {
+        msg.style.color = '#ff1744';
+        msg.textContent = 'Please fill in all fields.';
+        return;
+      }
+      if (password.length < 6) {
+        msg.style.color = '#ff1744';
+        msg.textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+
+      btn.disabled    = true;
+      btn.textContent = 'Sending verification code…';
+      msg.style.color = '#a0a0a0';
+      msg.textContent = 'Sending a 6-digit code to your email…';
+
+      try {
+        /* Generate 6-digit code valid for 10 minutes */
+        var code   = Math.floor(100000 + Math.random() * 900000).toString();
+        var expiry = Date.now() + 10 * 60 * 1000;
+
+        /* Store pending signup in sessionStorage — NOT created in Supabase yet */
+        sessionStorage.setItem('kts_pending_verify', JSON.stringify({
+          name, email, password, role, code, expiry
+        }));
+
+        /* Send verification email */
+        if (typeof emailVerificationCode === 'function') {
+          await emailVerificationCode({ toName: name, toEmail: email, code });
+        } else {
+          /* EmailJS not configured — skip verification, create account directly */
+          await authSignUp(name, email, password, role);
+          if (role === 'seller') {
+            try {
+              var _on = JSON.parse(localStorage.getItem('ownerSellerRequests') || '[]');
+              _on.unshift({ id: Date.now().toString(), name, email, date: new Date().toISOString(), reviewed: false });
+              localStorage.setItem('ownerSellerRequests', JSON.stringify(_on));
+            } catch(e) {}
+          }
+          msg.style.color = '#00e676';
+          msg.textContent = '✔ Account created! You can now log in.';
+          document.getElementById('signupForm').reset();
+          setRole('buyer');
+          setTimeout(function() { window.location.href = 'login.html'; }, 1800);
+          return;
+        }
+
+        msg.style.color = '#00e676';
+        msg.textContent = '✔ Code sent! Redirecting to verification…';
+        setTimeout(function() { window.location.href = 'verify-email.html'; }, 1200);
+
+      } catch (err) {
+        msg.style.color = '#ff1744';
+        msg.textContent = err.message || 'Signup failed. Please try again.';
+        btn.disabled    = false;
+        btn.textContent = 'Sign Up';
+      }
+    });
+  </script>
+
+  <script src="shared.js"></script>
+  <script>
+    document.getElementById("pw-eye-signup").addEventListener("click", function() {
+      var f = document.getElementById("password");
+      f.type = f.type === "password" ? "text" : "password";
+    });
+  </script>
+</body>
+</html>

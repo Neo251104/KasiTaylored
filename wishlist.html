@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wishlist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .wishlist-header h2 { font-size: 36px; letter-spacing: 3px; }
+    .wishlist-meta { font-size: 13px; color: #606060; }
+
+    /* ── Wishlist item row ── */
+    .wishlist-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .wishlist-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 16px;
+      transition: border-color 0.2s;
+    }
+    .wishlist-item:hover { border-color: #3a3a3a; }
+
+    .wishlist-thumb {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #1a1a1a;
+      flex-shrink: 0;
+    }
+    .wishlist-thumb-placeholder {
+      width: 80px; height: 80px;
+      border-radius: 8px;
+      background: #1a1a1a;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f0f0f0;
+      font-size: 28px;
+    }
+
+    .wishlist-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .wishlist-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f0f0f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wishlist-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #2979ff;
+    }
+    .wishlist-rating { font-size: 12px; color: #606060; }
+
+    .wishlist-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 520px) {
+      .wishlist-item { flex-wrap: wrap; }
+      .wishlist-actions { flex-direction: row; width: 100%; }
+      .wishlist-actions .btn,
+      .wishlist-actions .btn-remove { flex: 1; }
+    }
+
+    .move-to-cart-btn {
+      padding: 9px 18px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .remove-wish-btn {
+      background: transparent;
+      border: 1px solid #2a2a2a;
+      color: #606060;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      min-height: 38px;
+      white-space: nowrap;
+    }
+    .remove-wish-btn:hover {
+      color: #ff1744;
+      border-color: rgba(255,23,68,0.4);
+      background: rgba(255,23,68,0.06);
+      transform: none;
+    }
+
+    /* ── Summary bar ── */
+    .wishlist-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .wishlist-summary span { font-size: 14px; color: #a0a0a0; }
+    .wishlist-total-val { font-size: 20px; font-weight: 800; color: #ffd600; }
+
+    .move-all-btn {
+      padding: 11px 22px;
+      font-size: 14px;
+    }
+
+    /* ── Empty state ── */
+    .empty-wishlist {
+      text-align: center;
+      padding: 70px 20px;
+    }
+    .empty-wishlist .heart-icon {
+      font-size: 56px;
+      color: #2a2a2a;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .empty-wishlist h3 {
+      font-size: 24px;
+      color: #3a3a3a;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+    .empty-wishlist p { color: #606060; margin-bottom: 24px; }
+
+    /* ── Login prompt ── */
+    .login-prompt {
+      text-align: center;
+      padding: 70px 20px;
+    }
+    .login-prompt h3 { font-size: 24px; letter-spacing: 2px; margin-bottom: 12px; }
+    .login-prompt p  { color: #a0a0a0; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="wishlist.html" class="wishlist-nav-link active">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="wishlist-container"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+
+    /* FIX: Delegate entirely to loadWishlist() in script.js which correctly
+       uses the async Supabase getWishlist() and targets #wishlist-container */
+    window.onload = async function() {
+      refreshCartBadge();
+      typeof refreshWishlistBadge === "function" && refreshWishlistBadge();
+      await loadWishlist();
+    };
+  </script>
+
+  <script>
+    (function() {
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("kts_user")); } catch(e) {}
+      var el = document.getElementById("profile-nav-link");
+      if (el && u && u.name) {
+        el.textContent = u.name.split(" ")[0];
+        el.title = "My Profile";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

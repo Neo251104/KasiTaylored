@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .checkout-grid { grid-template-columns: 1fr; }
+      .checkout-right { order: -1; }
+    }
+
+    .checkout-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 25px;
+    }
+    .checkout-card h3 {
+      color: #2979ff;
+      margin-bottom: 18px;
+      font-size: 18px;
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .order-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 7px;
+    }
+    .order-thumb {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .order-item-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .order-item-price {
+      font-weight: bold;
+      color: #2979ff;
+      white-space: nowrap;
+    }
+    .order-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 12px;
+      background: rgba(41,121,255,0.1);
+      border-radius: 7px;
+      font-size: 17px;
+    }
+    .order-total-row strong {
+      font-size: 20px;
+      color: #2979ff;
+    }
+    .empty-checkout {
+      text-align: center;
+      padding: 30px;
+      color: #606060;
+    }
+    .empty-checkout a { color: #2979ff; }
+
+    .checkout-card label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #606060;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .checkout-card input,
+    .checkout-card textarea {
+      font-size: 15px;
+      padding: 11px;
+      width: 100%;
+      box-sizing: border-box;
+      background: #1a1a1a;
+      color: #f0f0f0;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+    .checkout-card input:focus,
+    .checkout-card textarea:focus {
+      outline: none;
+      border-color: #2979ff;
+      box-shadow: 0 0 0 3px rgba(41,121,255,0.15);
+    }
+    .checkout-card input::placeholder,
+    .checkout-card textarea::placeholder {
+      color: #606060;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .payfast-btn {
+      width: 100%;
+      padding: 16px;
+      background: #2979ff;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+    .payfast-btn:hover { background: #448aff; }
+    .payfast-btn:disabled { background: #b0bec5; cursor: not-allowed; }
+
+    .sandbox-notice {
+      background: rgba(249,168,37,0.08);
+      border-left: 4px solid #f9a825;
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      color: #a0a0a0;
+      margin-bottom: 18px;
+    }
+    .sandbox-notice strong { color: #f9a825; }
+
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #606060;
+      margin-top: 12px;
+      justify-content: center;
+    }
+
+    .cat-badge {
+      font-size: 10px;
+      background: rgba(41,121,255,0.1);
+      color: #2979ff;
+      padding: 2px 7px;
+      border-radius: 20px;
+      text-transform: capitalize;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 0;
+    }
+    .promo-row input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 14px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      color: #f0f0f0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      width: auto;
+    }
+    .promo-row input::placeholder { color: #a0a0a0; text-transform: none; letter-spacing: 0; }
+    .promo-row input:focus { outline: none; border-color: #2979ff; }
+    .promo-apply-btn {
+      padding: 10px 18px;
+      background: #1a1a1a;
+      border: 1px solid #2979ff;
+      color: #2979ff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+      min-height: 44px;
+    }
+    .promo-apply-btn:hover { background: #2979ff; color: white; }
+    .promo-feedback {
+      font-size: 12px;
+      margin-top: 6px;
+      min-height: 18px;
+      font-weight: 600;
+    }
+    .promo-feedback.success { color: #00e676; }
+    .promo-feedback.error   { color: #ff1744; }
+    .discount-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(0,230,118,0.06);
+      border: 1px solid rgba(0,230,118,0.2);
+      border-radius: 7px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .discount-row span:first-child { color: #00e676; font-weight: 700; }
+    .discount-row span:last-child  { color: #00e676; font-weight: 800; }
+    .shipping-free-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(0,230,118,0.06);
+      border: 1px solid rgba(0,230,118,0.2);
+      border-radius: 7px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #00e676;
+      font-weight: 700;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="margin-bottom:25px;">Checkout</h2>
+    <div id="checkout-body">
+      <!-- Filled by JS -->
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    /* ─────────────────────────────────────────────────────────
+       PAYFAST CONFIG
+       ─ Set SANDBOX: false and fill in your real credentials
+         when you're ready to go live.
+       ─ Set NOTIFY_URL to your Supabase Edge Function URL
+         so PayFast can confirm payment server-side.
+       ───────────────────────────────────────────────────────── */
+    const PAYFAST_CONFIG = {
+      SANDBOX:      true,
+      MERCHANT_ID:  "10048576",
+      MERCHANT_KEY: "s20l36jpi25j8",
+      PASSPHRASE:   "",               // ← Set if you enabled a passphrase in PayFast settings
+      RETURN_URL:   window.location.origin + "/order-complete.html",
+      CANCEL_URL:   window.location.origin + "/cart.html",
+      NOTIFY_URL:   "https://qhtukocihoawxtmvsvkd.supabase.co/functions/v1/payfast-itn"
+    };
+
+    const PAYFAST_URL = PAYFAST_CONFIG.SANDBOX
+      ? "https://sandbox.payfast.co.za/eng/process"
+      : "https://www.payfast.co.za/eng/process";
+
+    /* ─────────────────────────────────────────────────────────
+       DISCOUNT HELPER
+       ───────────────────────────────────────────────────────── */
+    function calcDiscount(code, subtotal) {
+      if (!code) return 0;
+      if (code.type === "percent")  return subtotal * (Number(code.value) / 100);
+      if (code.type === "shipping") return 0;
+      return Number(code.value) || 0;
+    }
+
+    /* ─────────────────────────────────────────────────────────
+       PROMO CODE HANDLER
+       ───────────────────────────────────────────────────────── */
+    async function applyPromo(subtotal) {
+      const input    = document.getElementById("promo-input");
+      const feedback = document.getElementById("promo-feedback");
+      const display  = document.getElementById("discount-display");
+      const totalEl  = document.getElementById("checkout-total");
+      const payBtn   = document.getElementById("pay-btn");
+      const code     = input ? input.value.trim() : "";
+
+      if (!code) {
+        feedback.textContent = "Please enter a code.";
+        feedback.className = "promo-feedback error";
+        return;
+      }
+
+      let result;
+      try { result = await validateCode(code, subtotal); }
+      catch(e) { result = { valid: false, message: "Failed to validate code." }; }
+
+      if (!result.valid) {
+        feedback.textContent = result.message;
+        feedback.className   = "promo-feedback error";
+        if (display) display.innerHTML = "";
+        window._appliedPromoCode = null;
+        if (totalEl) totalEl.textContent = "R" + subtotal.toFixed(2);
+        if (payBtn)  payBtn.textContent  = "Pay R" + subtotal.toFixed(2) + " with PayFast";
+        return;
+      }
+
+      const discountAmt = calcDiscount(result.code, subtotal);
+      const newTotal    = Math.max(0, subtotal - discountAmt);
+
+      feedback.textContent = "✔ " + result.message;
+      feedback.className   = "promo-feedback success";
+      window._appliedPromoCode = result.code;
+
+      if (result.code.type === "shipping") {
+        display.innerHTML = '<div class="shipping-free-row"><span>🚚 Free Shipping Applied</span><span>-R0.00</span></div>';
+      } else {
+        display.innerHTML = '<div class="discount-row">'
+          + '<span>🏷️ ' + result.code.code + ' (' + result.code.value + '% off)</span>'
+          + '<span>-R' + discountAmt.toFixed(2) + '</span>'
+          + '</div>';
+      }
+
+      if (totalEl) totalEl.textContent = "R" + newTotal.toFixed(2);
+      if (payBtn)  payBtn.textContent  = "Pay R" + newTotal.toFixed(2) + " with PayFast";
+
+      input.disabled = true;
+      const applyBtn = document.querySelector(".promo-apply-btn");
+      if (applyBtn) { applyBtn.textContent = "Applied ✔"; applyBtn.disabled = true; }
+
+      /* Store final total for submission */
+      window._finalTotal = newTotal;
+    }
+
+    /* ─────────────────────────────────────────────────────────
+       INIT CHECKOUT
+       ───────────────────────────────────────────────────────── */
+    async function initCheckout() {
+      /* Auth check */
+      let user = getCurrentUser();
+      if (!user) {
+        try { user = await authGetUser(); if (user) localStorage.setItem("kts_user", JSON.stringify(user)); } catch(e) {}
+      }
+      if (!user) { window.location.href = "login.html"; return; }
+
+      /* Load cart */
+      let cart = [];
+      try { cart = await getCart(); } catch(e) { cart = []; }
+
+      const body = document.getElementById("checkout-body");
+
+      if (cart.length === 0) {
+        body.innerHTML = `
+          <div class="empty-checkout">
+            <p style="color:#f0f0f0;margin-bottom:16px;">Your cart is empty.</p>
+            <a href="portfolio.html" style="display:inline-block;padding:12px 28px;background:#2979ff;color:#ffffff;font-weight:700;border-radius:7px;text-decoration:none;font-size:15px;">Continue Shopping</a>
+          </div>`;
+        return;
+      }
+
+      /* Totals */
+      const rawTotal = cart.reduce((sum, item) => sum + Number(item.price) * (item.qty || 1), 0);
+      window._rawTotal   = rawTotal;
+      window._finalTotal = rawTotal;
+
+      /* User name split */
+      const nameParts = (user.name || "").split(" ");
+      const firstName = nameParts[0] || "";
+      const lastName  = nameParts.slice(1).join(" ") || "";
+      const userEmail = user.email || "";
+
+      /* Item description for PayFast (max 255 chars) */
+      const itemDesc = cart.map(i => i.name).join(", ").substring(0, 255);
+
+      /* Order items HTML */
+      const itemsHTML = cart.map(item => `
+        <div class="order-item">
+          ${item.image ? `<img src="${item.image}" alt="${item.name}" class="order-thumb">` : ""}
+          <span class="order-item-name">
+            ${item.name}
+            ${item.category ? `<span class="cat-badge">${item.category}</span>` : ""}
+          </span>
+          <span class="order-item-price">R${(Number(item.price) * (item.qty || 1)).toFixed(2)}</span>
+        </div>
+      `).join("");
+
+      /* Render */
+      body.innerHTML = `
+        <div class="checkout-grid">
+
+          <!-- LEFT: Order summary + promo -->
+          <div class="checkout-card checkout-left">
+            <h3>Order Summary</h3>
+            <div class="order-list">${itemsHTML}</div>
+
+            <div class="promo-row">
+              <input type="text" id="promo-input" placeholder="Promo code" maxlength="20">
+              <button type="button" class="promo-apply-btn" onclick="applyPromo(window._rawTotal)">Apply</button>
+            </div>
+            <div class="promo-feedback" id="promo-feedback"></div>
+            <div id="discount-display"></div>
+
+            <div class="order-total-row" style="margin-top:12px;">
+              <span>${cart.length} item${cart.length !== 1 ? "s" : ""}</span>
+              <strong id="checkout-total">R${rawTotal.toFixed(2)}</strong>
+            </div>
+          </div>
+
+          <!-- RIGHT: Customer details + PayFast form -->
+          <div class="checkout-card checkout-right">
+            <h3>Your Details</h3>
+
+            ${PAYFAST_CONFIG.SANDBOX ? `
+            <div class="sandbox-notice">
+              <strong>⚠️ Sandbox Mode:</strong> No real money will be charged. Update PAYFAST_CONFIG to go live.
+            </div>` : ""}
+
+            <!-- PayFast form — hidden fields auto-populated on submit -->
+            <form id="payfast-form" method="POST" action="${PAYFAST_URL}">
+              <input type="hidden" name="merchant_id"       id="pf-merchant-id"  value="${PAYFAST_CONFIG.MERCHANT_ID}">
+              <input type="hidden" name="merchant_key"      id="pf-merchant-key" value="${PAYFAST_CONFIG.MERCHANT_KEY}">
+              <input type="hidden" name="return_url"        value="${PAYFAST_CONFIG.RETURN_URL}">
+              <input type="hidden" name="cancel_url"        value="${PAYFAST_CONFIG.CANCEL_URL}">
+              ${PAYFAST_CONFIG.NOTIFY_URL ? `<input type="hidden" name="notify_url" value="${PAYFAST_CONFIG.NOTIFY_URL}">` : ""}
+              <input type="hidden" name="name_first"        id="pf-name-first"   value="${firstName}">
+              <input type="hidden" name="name_last"         id="pf-name-last"    value="${lastName}">
+              <input type="hidden" name="email_address"     id="pf-email"        value="${userEmail}">
+              <input type="hidden" name="amount"            id="pf-amount"       value="${rawTotal.toFixed(2)}">
+              <input type="hidden" name="item_name"         value="KasiTaylored Studio Order">
+              <input type="hidden" name="item_description"  value="${itemDesc}">
+              <input type="hidden" name="m_payment_id"      id="pf-payment-id"   value="">
+
+              <!-- Visible fields -->
+              <div class="form-row">
+                <div class="field-group">
+                  <label for="firstName">First Name *</label>
+                  <input type="text" id="firstName" placeholder="First name" value="${firstName}" required>
+                </div>
+                <div class="field-group">
+                  <label for="lastName">Last Name *</label>
+                  <input type="text" id="lastName" placeholder="Last name" value="${lastName}" required>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="emailField">Email Address *</label>
+                <input type="email" id="emailField" placeholder="your@email.com" value="${userEmail}" required>
+              </div>
+
+              <div class="field-group">
+                <label for="phoneField">Phone Number *</label>
+                <input type="tel" id="phoneField" placeholder="+27 72 000 0000" required>
+              </div>
+
+              <div class="field-group">
+                <label for="addressField">Delivery Address *</label>
+                <textarea id="addressField" placeholder="Street, suburb, city, postal code" rows="3" required style="min-height:80px;resize:vertical;"></textarea>
+              </div>
+
+              <button type="button" class="payfast-btn" id="pay-btn">
+                Pay R${rawTotal.toFixed(2)} with PayFast
+              </button>
+            </form>
+
+            <div class="secure-badge">
+              🔒 Secured by PayFast — South Africa's trusted payment gateway
+            </div>
+          </div>
+
+        </div>`;
+
+      /* ── Wire the pay button ── */
+      document.getElementById("pay-btn").addEventListener("click", async function() {
+        const payBtn   = this;
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName  = document.getElementById("lastName").value.trim();
+        const email     = document.getElementById("emailField").value.trim();
+        const phone     = document.getElementById("phoneField").value.trim();
+        const address   = document.getElementById("addressField").value.trim();
+
+        if (!firstName || !lastName || !email || !phone || !address) {
+          alert("Please fill in all required fields before paying.");
+          return;
+        }
+
+        payBtn.disabled    = true;
+        payBtn.textContent = "Saving order…";
+
+        const appliedCode = window._appliedPromoCode || null;
+        const finalTotal  = window._finalTotal || rawTotal;
+        const ref         = "KT-" + Date.now().toString().slice(-8).toUpperCase();
+
+        try {
+          const cartItems = await getCart();
+          console.log("Cart items:", JSON.stringify(cartItems));
+          console.log("User:", JSON.stringify(user));
+
+          /* Re-fetch auth session in case it refreshed */
+          let authUser = null;
+          try {
+            const { data: { user: u } } = await db().auth.getUser();
+            authUser = u;
+          } catch(e) { console.warn("Auth re-fetch failed:", e); }
+          console.log("Auth user at pay time:", authUser?.id);
+
+          await saveOrder(cartItems,
+            { name: firstName + " " + lastName, email, phone, address },
+            appliedCode ? appliedCode.code : null,
+            finalTotal
+          );
+
+          /* Redeem promo code */
+          if (appliedCode) {
+            try { await redeemCode(appliedCode.code); } catch(e) {}
+          }
+
+          /* Send order email */
+          try {
+            if (typeof emailOrderPlaced === "function") {
+              emailOrderPlaced({
+                buyerName:       firstName + " " + lastName,
+                buyerEmail:      email,
+                orderRef:        localStorage.getItem("lastOrderRef") || ref,
+                orderTotal:      finalTotal,
+                orderItems:      cartItems,
+                deliveryAddress: address
+              });
+            }
+          } catch(emailErr) { console.warn("Email notification failed:", emailErr); }
+
+          /* Sync hidden PayFast fields */
+          document.getElementById("pf-name-first").value = firstName;
+          document.getElementById("pf-name-last").value  = lastName;
+          document.getElementById("pf-email").value      = email;
+          document.getElementById("pf-amount").value     = finalTotal.toFixed(2);
+          document.getElementById("pf-payment-id").value = localStorage.getItem("lastOrderRef") || ref;
+
+          /* Read live credentials from notifications settings if set */
+          var pfCfg = {};
+          try { pfCfg = JSON.parse(localStorage.getItem("kts_payfast_config")) || {}; } catch(e) {}
+          if (pfCfg.merchantId)  document.getElementById("pf-merchant-id").value  = pfCfg.merchantId;
+          if (pfCfg.merchantKey) document.getElementById("pf-merchant-key").value = pfCfg.merchantKey;
+
+          await clearCart();
+
+          payBtn.textContent = "Redirecting to PayFast…";
+          document.getElementById("payfast-form").submit();
+
+        } catch(err) {
+          console.error("Checkout error:", err);
+          const msg = err?.message || err?.error_description || JSON.stringify(err) || "Unknown error";
+          alert("Order save failed: " + msg + "\n\nCheck browser console (F12) for details.");
+          payBtn.disabled    = false;
+          payBtn.textContent = "Pay R" + finalTotal.toFixed(2) + " with PayFast";
+        }
+      });
+    }
+
+    /* Run on load */
+    document.addEventListener("DOMContentLoaded", function() {
+      initCheckout();
+
+      /* Nav toggle */
+      var toggle = document.querySelector(".nav-toggle");
+      if (toggle) toggle.addEventListener("click", function() {
+        document.querySelector("nav").classList.toggle("open");
+      });
+
+      /* Profile nav label */
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("kts_user")); } catch(e) {}
+      var el = document.getElementById("profile-nav-link");
+      if (el && u && u.name) { el.textContent = u.name.split(" ")[0]; el.href = "profile.html"; }
+    });
+  </script>
+  <script src="shared.js"></script>
+</body>
+</html>

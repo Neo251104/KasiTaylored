@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html" class="active">About</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="contact.html">Contact</a>
+      <a href="messages.html" class="msg-nav-link"><span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="about-section">
+      <h2>About KasiTaylored Studio</h2>
+      <p style="font-size:16px;line-height:1.7;color:#ccc;margin-bottom:24px;">
+        KasiTaylored Studio is a digital fashion marketplace built for South African township tailors and creators.
+        We give kasi designers a professional platform to sell their work, reach new customers, and build a lasting brand without needing a physical store.
+      </p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:28px 0;">
+        <div style="background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:20px;text-align:center;">
+          <h3 style="color:#2979ff;margin-bottom:6px;">Township Roots</h3>
+          <p style="font-size:13px;color:#aaa;">Built from Mashishing, Mpumalanga. We understand the kasi grind.</p>
+        </div>
+        <div style="background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:20px;text-align:center;">
+          <h3 style="color:#2979ff;margin-bottom:6px;">Global Reach</h3>
+          <p style="font-size:13px;color:#aaa;">Sell online to customers across South Africa and beyond.</p>
+        </div>
+        <div style="background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:20px;text-align:center;">
+          <h3 style="color:#2979ff;margin-bottom:6px;">Fair Commission</h3>
+          <p style="font-size:13px;color:#aaa;">Only 10% platform fee. You keep 90% of every sale.</p>
+        </div>
+        <div style="background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:20px;text-align:center;">
+          <h3 style="color:#2979ff;margin-bottom:6px;">You Ship, We Handle</h3>
+          <p style="font-size:13px;color:#aaa;">Sellers ship orders directly. No warehouse, no middleman.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:32px;color:#f0f0f0;">Our Mission</h3>
+      <p style="color:#aaa;line-height:1.7;">
+        We believe township creativity deserves a world-class stage. Our mission is to close the gap between kasi fashion talent and the global market,
+        giving every tailor, designer, and creator the tools they need to build a real business online.
+      </p>
+
+      <h3 style="margin-top:28px;color:#f0f0f0;">Founded By</h3>
+      <p style="color:#aaa;line-height:1.7;">
+        KasiTaylored Studio was founded by Neo Letswalo.
+      </p>
+
+      <h3 style="margin-top:28px;color:#f0f0f0;">Contact Info</h3>
+      <p style="color:#aaa;line-height:1.9;">
+        <strong style="color:#f0f0f0;">Email:</strong> <a href="mailto:kasitayloredstudio@gmail.com" style="color:#2979ff;">kasitayloredstudio@gmail.com</a><br>
+        <strong style="color:#f0f0f0;">WhatsApp:</strong> <a href="https://wa.me/27725409386" target="_blank" style="color:#25D366;">+27 72 540 9386</a><br>
+        <strong style="color:#f0f0f0;">Address:</strong> Mashishing, Mpumalanga, South Africa
+      </p>
+
+      <div style="margin-top:28px;">
+        <a href="portfolio.html" class="btn" style="margin-right:10px;">Browse Shop</a>
+        <a href="contact.html" class="btn" style="background:#333;color:#f0f0f0;">Contact Us</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

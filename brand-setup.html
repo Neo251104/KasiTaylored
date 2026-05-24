@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brand Setup | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+    @media (max-width: 768px) { .setup-grid { grid-template-columns: 1fr; } }
+
+    /* Logo upload panel */
+    .logo-panel {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+    }
+    .logo-preview-wrap {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 3px dashed #90caf9;
+      margin: 0 auto 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(41,121,255,0.1);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .logo-preview-wrap:hover { border-color: #2979ff; }
+    .logo-preview-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .logo-placeholder { font-size: 13px; color: #90caf9; }
+    .logo-panel input[type="file"] { display: none; }
+    .logo-panel label.upload-btn {
+      display: inline-block;
+      padding: 8px 18px;
+      background: #2979ff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .logo-panel label.upload-btn:hover { background: #2979ff; }
+
+    /* Form card */
+    .form-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 28px;
+    }
+    .form-card h3 { color: #2979ff; margin-bottom: 20px; }
+
+    .form-section-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #606060;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .social-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 500px) { .social-row { grid-template-columns: 1fr; } }
+
+    .input-prefix {
+      display: flex;
+      align-items: center;
+      border: 1px solid #2a2a2a;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #111;
+    }
+    .input-prefix span {
+      padding: 0 10px;
+      background: #f0f0f0;
+      color: #606060;
+      font-size: 13px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid #ccc;
+      white-space: nowrap;
+    }
+    .input-prefix input {
+      border: none;
+      border-radius: 0;
+      flex: 1;
+      padding: 11px 12px;
+    }
+    .input-prefix input:focus { outline: none; }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .preview-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #2979ff;
+      text-decoration: none;
+      margin-top: 12px;
+    }
+    .preview-link:hover { text-decoration: underline; }
+
+    .access-denied {
+      text-align: center; padding: 60px 20px;
+    }
+    .access-denied h3 { color: #c62828; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle"  aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="seller.html">Dashboard</a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="page-body"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    window.onload = async function () {
+      refreshCartBadge();
+      const body = document.getElementById("page-body");
+      body.innerHTML = `<div style="text-align:center;padding:60px;color:#606060;">Loading...</div>`;
+
+      let user = null;
+      try { user = await authGetUser(); } catch(e) {}
+      if (!user) user = getCurrentUser();
+
+      if (!user || (user.role !== "seller" && user.role !== "owner")) {
+        body.innerHTML = `
+          <div class="access-denied">
+            <h3>Sellers Only</h3>
+            <p>You must be logged in as a seller to set up a brand profile.</p>
+            <a href="login.html" class="btn">Log In</a>
+          </div>`;
+        return;
+      }
+
+      /* Pre-fill if profile already exists */
+      let existing = {};
+      try {
+        const brands = await getBrands();
+        existing = brands.find(b => b.seller_name === user.name) || {};
+      } catch(e) {}
+
+      const logoSrc = existing.logo || "";
+
+      body.innerHTML = `
+        <h2 style="margin-bottom:24px;">
+          ${existing.brand_name ? "Edit" : "Set Up"} Your Brand Profile
+        </h2>
+
+        <div class="setup-grid">
+
+          <!-- Logo upload -->
+          <div class="logo-panel">
+            <div class="logo-preview-wrap" onclick="document.getElementById('logoInput').click()">
+              ${logoSrc
+                ? `<img id="logo-img" src="${logoSrc}" alt="Logo">`
+                : `<span class="logo-placeholder" id="logo-placeholder">Click to upload logo</span>`
+              }
+            </div>
+            <input type="file" id="logoInput" accept="image/*">
+            <label for="logoInput" class="upload-btn">Choose Logo</label>
+            <p style="font-size:12px;color:#aaa;margin-top:10px;">Recommended: square image, at least 200×200px</p>
+          </div>
+
+          <!-- Form -->
+          <form id="brandForm" class="brand-form">
+
+            <div class="form-section-title">Brand Info</div>
+
+            <label for="brandName">Brand Name *</label>
+            <input type="text" id="brandName" placeholder="e.g. Neo Threads" required
+                   value="${existing.brand_name || ''}">
+
+            <label for="brandTagline">Tagline</label>
+            <input type="text" id="brandTagline" placeholder="e.g. Kasi fashion, global reach"
+                   value="${existing.tagline || ''}">
+
+            <label for="brandBio">About Your Brand</label>
+            <textarea id="brandBio" rows="4" placeholder="Tell buyers about your brand, your story, what you make...">${existing.bio || ''}</textarea>
+
+            <label for="brandLocation">Location</label>
+            <input type="text" id="brandLocation" placeholder="e.g. Soweto, Gauteng"
+                   value="${existing.location || ''}">
+
+            <div class="form-section-title" style="margin-top:20px;">Contact & Social</div>
+
+            <label for="whatsapp">WhatsApp Number</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="color:#aaa;font-size:14px;">+27</span>
+              <input type="tel" id="whatsapp" placeholder="72 540 9386" style="flex:1;"
+                     value="${(existing.whatsapp||'').replace('+27','')}">
+            </div>
+
+            <label for="instagram">Instagram</label>
+            <input type="text" id="instagram" placeholder="@yourbrand"
+                   value="${existing.instagram || ''}">
+
+            <label for="facebook">Facebook</label>
+            <input type="text" id="facebook" placeholder="facebook.com/yourbrand"
+                   value="${existing.facebook || ''}">
+
+            <label for="tiktok">TikTok</label>
+            <input type="text" id="tiktok" placeholder="@yourbrand"
+                   value="${existing.tiktok || ''}">
+
+            <label for="twitter">X / Twitter</label>
+            <input type="text" id="twitter" placeholder="@yourbrand"
+                   value="${existing.twitter || ''}">
+
+            <div class="form-section-title" style="margin-top:20px;">Banking Details (for payouts)</div>
+            <p style="font-size:12px;color:#aaa;margin-bottom:14px;">Your earnings (minus 10% commission) will be paid to this account. All details are stored securely.</p>
+
+            <label for="bankName">Bank Name *</label>
+            <select id="bankName" required>
+              <option value="">-- Select your bank --</option>
+              <option value="Absa" ${existing.bank_name==='Absa'?'selected':''}>Absa</option>
+              <option value="Capitec" ${existing.bank_name==='Capitec'?'selected':''}>Capitec</option>
+              <option value="FNB" ${existing.bank_name==='FNB'?'selected':''}>FNB</option>
+              <option value="Nedbank" ${existing.bank_name==='Nedbank'?'selected':''}>Nedbank</option>
+              <option value="Standard Bank" ${existing.bank_name==='Standard Bank'?'selected':''}>Standard Bank</option>
+              <option value="TymeBank" ${existing.bank_name==='TymeBank'?'selected':''}>TymeBank</option>
+              <option value="African Bank" ${existing.bank_name==='African Bank'?'selected':''}>African Bank</option>
+              <option value="Investec" ${existing.bank_name==='Investec'?'selected':''}>Investec</option>
+            </select>
+
+            <label for="bankAccountName">Account Holder Name *</label>
+            <input type="text" id="bankAccountName" placeholder="e.g. Neo Letswalo" required
+                   value="${existing.account_name || ''}">
+
+            <label for="bankAccountNumber">Account Number *</label>
+            <input type="text" id="bankAccountNumber" placeholder="e.g. 1234567890" required inputmode="numeric"
+                   value="${existing.account_number || ''}">
+
+            <label for="bankAccountType">Account Type *</label>
+            <select id="bankAccountType" required>
+              <option value="">-- Select type --</option>
+              <option value="Cheque/Current" ${existing.account_type==='Cheque/Current'?'selected':''}>Cheque / Current</option>
+              <option value="Savings" ${existing.account_type==='Savings'?'selected':''}>Savings</option>
+              <option value="Transmission" ${existing.account_type==='Transmission'?'selected':''}>Transmission</option>
+            </select>
+
+            <label for="bankBranchCode">Branch Code *</label>
+            <input type="text" id="bankBranchCode" placeholder="e.g. 632005 (use universal code if unsure)" required inputmode="numeric"
+                   value="${existing.branch_code || ''}">
+
+            <button type="submit" class="btn save-btn">Save Brand Profile</button>
+            ${existing.brand_name ? `<a href="brand.html?brand=${existing.slug}" class="preview-link" style="display:block;margin-top:12px;color:#2979ff;font-size:13px;">↗ View your public brand page</a>` : ''}
+          </form>
+        </div>`;
+
+      /* Logo preview */
+      let logoData = logoSrc;
+      document.getElementById("logoInput").addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          logoData = e.target.result;
+          const wrap = document.querySelector(".logo-preview-wrap");
+          wrap.innerHTML = `<img id="logo-img" src="${logoData}" alt="Logo">`;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      /* Form submit */
+      document.getElementById("brandForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const btn = this.querySelector(".save-btn");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        const brandName = document.getElementById("brandName").value.trim();
+        if (!brandName) { showToast("Brand name is required.", "error"); btn.disabled=false; btn.textContent="Save Brand Profile"; return; }
+
+        function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
+
+        const profile = {
+          sellerName: user.name,
+          brandName,
+          slug:       slugify(brandName),
+          tagline:    document.getElementById("brandTagline").value.trim(),
+          bio:        document.getElementById("brandBio").value.trim(),
+          location:   document.getElementById("brandLocation").value.trim(),
+          whatsapp:   "+27" + document.getElementById("whatsapp").value.trim().replace(/\s/g,""),
+          instagram:  document.getElementById("instagram").value.trim(),
+          facebook:   document.getElementById("facebook").value.trim(),
+          tiktok:     document.getElementById("tiktok").value.trim(),
+          twitter:    document.getElementById("twitter").value.trim(),
+          logo:       logoData,
+        };
+
+        try {
+          await saveBrandProfile(profile);
+        } catch(err) {
+          showToast("Failed to save brand: " + err.message, "error");
+          btn.disabled=false; btn.textContent="Save Brand Profile";
+          return;
+        }
+
+        /* Save banking */
+        const bankName    = document.getElementById("bankName").value.trim();
+        const bankAccName = document.getElementById("bankAccountName").value.trim();
+        const bankAccNum  = document.getElementById("bankAccountNumber").value.trim();
+        const bankAccType = document.getElementById("bankAccountType").value.trim();
+        const bankBranch  = document.getElementById("bankBranchCode").value.trim();
+
+        if (bankName && bankAccName && bankAccNum && bankAccType && bankBranch) {
+          try {
+            await saveSellerBanking({ bankName, accountName: bankAccName, accountNumber: bankAccNum, accountType: bankAccType, branchCode: bankBranch });
+            showToast("Brand profile & banking details saved!", "success");
+          } catch(err) {
+            showToast("Brand saved, but banking details failed: " + err.message, "error");
+          }
+        } else {
+          showToast("Brand saved! Fill in all banking fields to receive payouts.", "info");
+        }
+
+        btn.disabled = false;
+        btn.textContent = "Save Brand Profile";
+
+        /* Show view link */
+        const existingLink = document.querySelector(".preview-link");
+        if (!existingLink) {
+          const link = document.createElement("a");
+          link.className = "preview-link";
+          link.href = `brand.html?brand=${profile.slug}`;
+          link.textContent = "↗ View your public brand page";
+          link.style.cssText = "display:block;margin-top:12px;color:#2979ff;font-size:13px;";
+          document.getElementById("brandForm").after(link);
+        }
+      });
+    };
+  </script>
+
+
+  <script>
+    /* Mobile nav toggle */
+    document.addEventListener('DOMContentLoaded', function() {
+      var toggle = document.querySelector('.nav-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', function() {
+          document.querySelector('nav').classList.toggle('open');
+        });
+      }
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof loadBrandSetup === 'function') loadBrandSetup();
+    });
+  </script>
+</body>
+</html>

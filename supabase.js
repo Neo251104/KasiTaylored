@@ -1,0 +1,1 @@
+/* Replaced by db.js. this file is kept for compatibility */

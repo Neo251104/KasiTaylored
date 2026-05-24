@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Email | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .verify-page {
+      min-height: 70vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .verify-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      padding: 40px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,.5);
+    }
+    .verify-icon { font-size: 56px; margin-bottom: 16px; display: block; }
+    .verify-card h2 { font-size: 26px; letter-spacing: 2px; margin-bottom: 10px; color: #f0f0f0; }
+    .verify-card p  { color: #606060; font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+    .verify-card .email-highlight { color: #2979ff; font-weight: 700; }
+
+    .code-inputs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .code-input {
+      width: 48px;
+      height: 56px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      background: #1a1a1a;
+      border: 2px solid #2a2a2a;
+      border-radius: 8px;
+      color: #f0f0f0;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 2px;
+      transition: border-color .2s;
+      padding: 0;
+    }
+    .code-input:focus { outline: none; border-color: #2979ff; }
+    .code-input.filled { border-color: #2979ff; }
+
+    .verify-btn {
+      width: 100%;
+      padding: 14px;
+      background: #2979ff;
+      border: none;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: background .2s;
+      margin-bottom: 14px;
+    }
+    .verify-btn:hover { background: #448aff; transform: none; }
+    .verify-btn:disabled { background: #2a2a2a; color: #606060; cursor: not-allowed; }
+
+    #verify-msg { font-size: 14px; font-weight: 600; min-height: 20px; margin-bottom: 12px; }
+    .resend-link { font-size: 13px; color: #606060; cursor: pointer; }
+    .resend-link span { color: #2979ff; cursor: pointer; }
+    .resend-link span:hover { text-decoration: underline; }
+
+    .success-state { display: none; }
+    .success-state .verify-icon { color: #00e676; }
+    .success-state h2 { color: #00e676; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav></nav>
+  </header>
+
+  <main class="verify-page">
+    <!-- Verification form -->
+    <div class="verify-card" id="verify-form-card">
+      <span class="verify-icon">📧</span>
+      <h2>VERIFY YOUR EMAIL</h2>
+      <p>We sent a 6-digit code to<br><span class="email-highlight" id="verify-email-display">your email</span><br>Enter it below to continue.</p>
+
+      <div class="code-inputs">
+        <input class="code-input" id="c1" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]">
+        <input class="code-input" id="c2" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]">
+        <input class="code-input" id="c3" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]">
+        <input class="code-input" id="c4" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]">
+        <input class="code-input" id="c5" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]">
+        <input class="code-input" id="c6" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]">
+      </div>
+
+      <div id="verify-msg"></div>
+
+      <button type="button" class="verify-btn" id="verify-btn" disabled>Verify Email</button>
+
+      <div class="resend-link">
+        Didn't receive it? <span id="resend-btn">Resend code</span>
+        <span id="resend-timer" style="display:none;color:#606060;"> (wait <span id="timer-count">60</span>s)</span>
+      </div>
+    </div>
+
+    <!-- Success state -->
+    <div class="verify-card success-state" id="verify-success-card">
+      <span class="verify-icon">✅</span>
+      <h2>EMAIL VERIFIED!</h2>
+      <p>Your email has been verified successfully.<br>Redirecting to login…</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script>
+    /* ── Get pending verification data ── */
+    var pendingData = {};
+    try { pendingData = JSON.parse(sessionStorage.getItem("kts_pending_verify")) || {}; } catch(e) {}
+
+    var emailDisplay = document.getElementById("verify-email-display");
+    if (emailDisplay && pendingData.email) emailDisplay.textContent = pendingData.email;
+
+    /* If no pending data, redirect to signup */
+    if (!pendingData.email || !pendingData.code) {
+      window.location.href = "signup.html";
+    }
+
+    /* ── Code inputs — auto-advance ── */
+    var inputs = document.querySelectorAll(".code-input");
+    var verifyBtn = document.getElementById("verify-btn");
+
+    inputs.forEach(function(inp, i) {
+      inp.addEventListener("input", function() {
+        this.value = this.value.replace(/\D/g, "").slice(0, 1);
+        if (this.value) {
+          this.classList.add("filled");
+          if (i < inputs.length - 1) inputs[i + 1].focus();
+        } else {
+          this.classList.remove("filled");
+        }
+        checkAllFilled();
+      });
+
+      inp.addEventListener("keydown", function(e) {
+        if (e.key === "Backspace" && !this.value && i > 0) {
+          inputs[i - 1].focus();
+          inputs[i - 1].value = "";
+          inputs[i - 1].classList.remove("filled");
+          checkAllFilled();
+        }
+      });
+
+      inp.addEventListener("paste", function(e) {
+        e.preventDefault();
+        var paste = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+        paste.split("").forEach(function(char, j) {
+          if (inputs[j]) { inputs[j].value = char; inputs[j].classList.add("filled"); }
+        });
+        checkAllFilled();
+        if (inputs[Math.min(paste.length, 5)]) inputs[Math.min(paste.length, 5)].focus();
+      });
+    });
+
+    function checkAllFilled() {
+      var code = getEnteredCode();
+      verifyBtn.disabled = code.length < 6;
+    }
+
+    function getEnteredCode() {
+      return Array.from(inputs).map(function(i) { return i.value; }).join("");
+    }
+
+    /* ── Verify button ── */
+    verifyBtn.addEventListener("click", async function() {
+      var entered = getEnteredCode();
+      var msg     = document.getElementById("verify-msg");
+
+      if (entered.length < 6) { msg.style.color="#ff1744"; msg.textContent="Enter all 6 digits."; return; }
+
+      /* Check code + expiry */
+      var saved = pendingData.code;
+      var expiry = pendingData.expiry || 0;
+
+      if (Date.now() > expiry) {
+        msg.style.color = "#ff1744";
+        msg.textContent = "Code expired. Please request a new one.";
+        return;
+      }
+
+      if (entered !== String(saved)) {
+        msg.style.color = "#ff1744";
+        msg.textContent = "Incorrect code. Please try again.";
+        inputs.forEach(function(i) { i.style.borderColor = "#ff1744"; });
+        setTimeout(function() { inputs.forEach(function(i) { i.style.borderColor = ""; }); }, 1500);
+        return;
+      }
+
+      /* Code correct — complete signup */
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "Verifying…";
+      msg.style.color = "#a0a0a0"; msg.textContent = "Creating your account…";
+
+      try {
+        await authSignUp(pendingData.name, pendingData.email, pendingData.password, pendingData.role || "buyer");
+        sessionStorage.removeItem("kts_pending_verify");
+
+        /* Show success */
+        document.getElementById("verify-form-card").style.display = "none";
+        document.getElementById("verify-success-card").style.display = "block";
+
+        setTimeout(function() { window.location.href = "login.html"; }, 2000);
+      } catch(err) {
+        msg.style.color = "#ff1744";
+        msg.textContent = err.message || "Signup failed. Please try again.";
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "Verify Email";
+      }
+    });
+
+    /* ── Resend code ── */
+    var resendBtn   = document.getElementById("resend-btn");
+    var resendTimer = document.getElementById("resend-timer");
+    var timerCount  = document.getElementById("timer-count");
+    var timerInterval;
+
+    function startResendTimer() {
+      var secs = 60;
+      resendBtn.style.display  = "none";
+      resendTimer.style.display = "inline";
+      timerCount.textContent   = secs;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(function() {
+        secs--;
+        timerCount.textContent = secs;
+        if (secs <= 0) {
+          clearInterval(timerInterval);
+          resendBtn.style.display   = "inline";
+          resendTimer.style.display = "none";
+        }
+      }, 1000);
+    }
+
+    resendBtn.addEventListener("click", async function() {
+      var newCode = Math.floor(100000 + Math.random() * 900000).toString();
+      pendingData.code   = newCode;
+      pendingData.expiry = Date.now() + 10 * 60 * 1000;
+      sessionStorage.setItem("kts_pending_verify", JSON.stringify(pendingData));
+
+      try {
+        await emailVerificationCode({ toName: pendingData.name, toEmail: pendingData.email, code: newCode });
+        var msg = document.getElementById("verify-msg");
+        msg.style.color = "#00e676"; msg.textContent = "✔ New code sent!";
+        setTimeout(function() { msg.textContent = ""; }, 3000);
+      } catch(e) { console.error("Resend failed:", e); }
+
+      startResendTimer();
+      inputs.forEach(function(i) { i.value = ""; i.classList.remove("filled"); });
+      checkAllFilled();
+      inputs[0].focus();
+    });
+
+    /* Start timer on page load */
+    startResendTimer();
+    inputs[0].focus();
+  </script>
+
+  <script src="shared.js"></script>
+</body>
+</html>

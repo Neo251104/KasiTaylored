@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Dashboard | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 30px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 25px;
+    }
+    .card h3 { margin-bottom: 18px; color: #2979ff; }
+    .card label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #a0a0a0;
+      margin-bottom: 6px;
+      margin-top: 14px;
+      letter-spacing: 0.3px;
+    }
+    .card input[type="text"],
+    .card input[type="number"],
+    .card textarea {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      color: #f0f0f0;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      padding: 11px 14px;
+      box-sizing: border-box;
+    }
+    .card input:focus, .card textarea:focus, .card select:focus {
+      outline: none;
+      border-color: #2979ff;
+      box-shadow: 0 0 0 3px rgba(41,121,255,0.12);
+    }
+    .card input::placeholder, .card textarea::placeholder { color: #606060; }
+    .card textarea { resize: vertical; min-height: 80px; }
+    .card select {
+      width: 100%;
+      padding: 11px 14px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      color: #f0f0f0;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
+    .card select option { background: #1a1a1a; color: #f0f0f0; }
+
+    /* Size checkboxes */
+    .sizes-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 0 4px;
+    }
+    .size-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: #a0a0a0;
+      font-weight: 600;
+      cursor: pointer;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 5px;
+      padding: 6px 12px;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .size-label:hover { border-color: #2979ff; color: #2979ff; }
+    .size-label input[type="checkbox"] { accent-color: #2979ff; width: 14px; height: 14px; cursor: pointer; }
+    .size-label:has(input:checked) { background: rgba(41,121,255,0.12); border-color: #2979ff; color: #2979ff; }
+
+    .seller-card {
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      background: #0f0f0f;
+    }
+    .seller-card h3 { margin: 10px 0 5px; font-size: 15px; color: #f0f0f0; }
+    .seller-card .price { font-weight: bold; color: #2979ff; }
+    .stock-label { font-size: 13px; color: #a0a0a0; margin: 4px 0; }
+    .low-stock { color: #ff5252; font-weight: bold; }
+    .cat-badge {
+      display: inline-block;
+      background: rgba(41,121,255,0.1);
+      color: #2979ff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin: 6px 0;
+      text-transform: capitalize;
+    }
+    .btn-delete {
+      margin-top: 10px;
+      width: 100%;
+      padding: 8px;
+      background: rgba(255,23,68,0.12);
+      color: #ff5252;
+      border: 1px solid rgba(255,23,68,0.3);
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+    .btn-delete:hover { background: #ff1744; color: white; border-color: #ff1744; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="analytics.html">Analytics</a>
+      <a href="earnings.html">Earnings</a>
+      <a href="discount-codes.html">Discounts</a>
+      <a href="seller-messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="brand-setup.html">My Brand</a>
+      <a href="manage-orders.html">Manage Orders</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="margin-bottom:20px;">Seller Dashboard</h2>
+
+    <div class="dashboard-grid">
+
+      <!-- ADD PRODUCT FORM -->
+      <section class="card">
+        <h3>Add New Product</h3>
+        <form id="addProductForm">
+
+          <label for="productName">Product Name</label>
+          <input type="text" id="productName" placeholder="e.g. Kasi Bomber Jacket" required>
+
+          <label for="productPrice">Price (R)</label>
+          <input type="number" id="productPrice" placeholder="e.g. 550" min="1" required>
+
+          <label for="productCategory">Category</label>
+          <select id="productCategory" required>
+            <option value="" disabled selected>Select a category</option>
+            <option value="jacket">Jacket</option>
+            <option value="shirt">T-Shirt</option>
+            <option value="hoodie">Hoodie</option>
+            <option value="sneakers">Sneakers</option>
+            <option value="dress">Dress</option>
+            <option value="suit">Suit</option>
+            <option value="pants">Pants</option>
+            <option value="other">Other</option>
+          </select>
+
+          <label for="productQuantity">Stock Quantity</label>
+          <input type="number" id="productQuantity" placeholder="e.g. 20" min="1" required>
+
+          <label>Available Sizes <span style="color:#606060;font-weight:400;">(tick all that apply)</span></label>
+          <div class="sizes-grid">
+            <label class="size-label"><input type="checkbox" class="size-checkbox" value="XS"> XS</label>
+            <label class="size-label"><input type="checkbox" class="size-checkbox" value="S">  S</label>
+            <label class="size-label"><input type="checkbox" class="size-checkbox" value="M">  M</label>
+            <label class="size-label"><input type="checkbox" class="size-checkbox" value="L">  L</label>
+            <label class="size-label"><input type="checkbox" class="size-checkbox" value="XL"> XL</label>
+            <label class="size-label"><input type="checkbox" class="size-checkbox" value="XXL">XXL</label>
+          </div>
+
+          <label for="productDesc">Description</label>
+          <textarea id="productDesc" placeholder="Describe your product..." rows="3" required></textarea>
+
+          <label>Product Images (up to 5)</label>
+          <div id="gallery-upload-wrap" style="display:flex;flex-direction:column;gap:10px;">
+            <div id="gallery-previews" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+            <div id="gallery-add-btn-wrap" style="display:flex;align-items:center;gap:10px;">
+              <input type="file" id="productImages" accept="image/*" multiple style="display:none;">
+              <button type="button" class="btn" id="pick-images-btn"
+                      style="background:transparent;border:1px dashed #2979ff;color:#2979ff;padding:10px 18px;font-size:13px;">
+                + Add Images
+              </button>
+              <span style="font-size:12px;color:#606060;" id="img-count-label">0 / 5 added</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="margin-top:16px;width:100%;">Add Product</button>
+        </form>
+      </section>
+
+      <!-- YOUR PRODUCTS LIST -->
+      <section class="card">
+        <h3>Your Products</h3>
+        <div id="seller-products" class="grid"></div>
+      </section>
+
+    </div>
+
+    <!-- EARNINGS SUMMARY -->
+    <section class="card" style="margin-top:30px;">
+      <h3>Your Earnings</h3>
+      <p id="seller-earnings" style="font-size:28px;font-weight:bold;color:#ffd600;margin:8px 0;">R0</p>
+      <p style="font-size:13px;color:#606060;margin-bottom:14px;">Net earnings after 10% platform fee</p>
+      <a href="earnings.html" class="btn" style="display:inline-block;">View Full Earnings Report</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js" defer></script>
+
+  <script>
+    /* FIX: Declare gallery arrays at parse time (before DOMContentLoaded) so
+       window.galleryImageFiles always points to the same array that FileReader
+       pushes into and handleAddProduct reads from. Previously these were declared
+       inside DOMContentLoaded which caused a reference mismatch. */
+    window.galleryImages     = [];
+    window.galleryImageFiles = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      /* Nav toggle */
+      var toggle = document.querySelector('.nav-toggle');
+      if (toggle) toggle.addEventListener('click', function() { document.querySelector('nav').classList.toggle('open'); });
+
+      /* Multi-image gallery upload */
+      var galleryImages     = window.galleryImages;     /* use shared arrays */
+      var galleryImageFiles = window.galleryImageFiles; /* use shared arrays */
+      var MAX_IMAGES        = 5;
+
+      var pickBtn   = document.getElementById('pick-images-btn');
+      var fileInput = document.getElementById('productImages');
+      if (pickBtn && fileInput) {
+        pickBtn.addEventListener('click', function() { fileInput.click(); });
+        fileInput.addEventListener('change', function() {
+          var files     = Array.from(this.files);
+          var remaining = MAX_IMAGES - galleryImages.length;
+          if (remaining <= 0) { showToast('Max ' + MAX_IMAGES + ' images already added.', 'warn'); return; }
+          files.slice(0, remaining).forEach(function(file) {
+            var reader = new FileReader();
+            reader.onload = function() {
+              galleryImages.push(reader.result);
+              galleryImageFiles.push(file); /* keep File in sync */
+              renderGalleryPreviews();
+            };
+            reader.readAsDataURL(file);
+          });
+          this.value = '';
+        });
+      }
+
+      function renderGalleryPreviews() {
+        var wrap  = document.getElementById('gallery-previews');
+        var label = document.getElementById('img-count-label');
+        if (!wrap) return;
+        label.textContent = galleryImages.length + ' / ' + MAX_IMAGES + ' added';
+        wrap.innerHTML = galleryImages.map(function(src, i) {
+          return '<div style="position:relative;width:70px;height:70px;">' +
+            '<img src="' + src + '" style="width:70px;height:70px;object-fit:cover;border-radius:6px;border:1px solid #2a2a2a;">' +
+            '<button type="button" data-idx="' + i + '" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff1744;color:white;border:none;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;min-height:unset;line-height:1;">✕</button>' +
+            '</div>';
+        }).join('');
+        wrap.querySelectorAll('button[data-idx]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var idx = parseInt(this.dataset.idx);
+            galleryImages.splice(idx, 1);
+            galleryImageFiles.splice(idx, 1); /* keep File in sync */
+            renderGalleryPreviews();
+          });
+        });
+        var addWrap = document.getElementById('gallery-add-btn-wrap');
+        if (addWrap) addWrap.style.display = galleryImages.length >= MAX_IMAGES ? 'none' : 'flex';
+      }
+    });
+  </script>
+  <script src="shared.js"></script>
+</body>
+</html>

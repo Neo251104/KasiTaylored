@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Orders | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 16px 18px;
+      text-align: center;
+    }
+    .stat-card .stat-num  { font-size: 28px; font-weight: bold; color: #2979ff; }
+    .stat-card .stat-label{ font-size: 12px; color: #606060; margin-top: 4px; }
+
+    /* Filters */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .filter-row label { font-size: 13px; font-weight: bold; color: #a0a0a0; }
+    .filter-row select {
+      padding: 8px 12px;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    #order-search {
+      padding: 8px 12px;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      font-size: 14px;
+      min-width: 200px;
+    }
+
+    /* Order table card */
+    .order-manage-card {
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      background: #111;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .order-manage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #111;
+      padding: 12px 18px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .order-manage-header .ref   { font-weight: bold; color: #2979ff; font-size: 14px; }
+    .order-manage-header .buyer { font-size: 13px; color: #a0a0a0; }
+    .order-manage-header .date  { font-size: 12px; color: #999; }
+    .order-manage-header .total { font-weight: bold; color: #2979ff; }
+
+    .order-manage-body {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    /* Items summary */
+    .order-items-summary {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .order-items-summary .item-line {
+      font-size: 13px;
+      color: #a0a0a0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .order-items-summary .item-line span { color: #2979ff; font-weight: bold; }
+
+    /* Delivery info */
+    .order-delivery {
+      font-size: 13px;
+      color: #a0a0a0;
+      line-height: 1.8;
+      min-width: 180px;
+    }
+    .order-delivery strong { color: #f0f0f0; }
+
+    /* Status updater */
+    .status-updater {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 180px;
+    }
+    .status-updater label { font-size: 13px; font-weight: bold; color: #a0a0a0; }
+    .status-updater select {
+      padding: 9px 12px;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .status-updater button {
+      padding: 9px;
+      font-size: 14px;
+      background: #2979ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .status-updater button:hover { background: #2979ff; }
+    .status-updater button.danger { background: #c62828; }
+    .status-updater button.danger:hover { background: #b71c1c; }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .sb-placed     { background:rgba(41,121,255,0.1); color:#2979ff; }
+    .sb-processing { background:#fff8e1; color:#f57f17; }
+    .sb-shipped    { background:#e8f5e9; color:#2e7d32; }
+    .sb-delivery   { background:#f3e5f5; color:#6a1b9a; }
+    .sb-delivered  { background:#c8e6c9; color:#1b5e20; }
+    .sb-cancelled  { background:#ffebee; color:#b71c1c; }
+
+    .empty-orders {
+      text-align: center;
+      padding: 50px 20px;
+      color: #606060;
+    }
+    .access-denied {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .access-denied h3 { color: #c62828; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle"  aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="seller.html">Dashboard</a>
+      <a href="manage-orders.html">Orders</a>
+      <a href="analytics.html">Analytics</a>
+      <a href="earnings.html">Earnings</a>
+      <a href="discount-codes.html">Discounts</a>
+      <a href="seller-messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="manage-orders-body"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+    refreshCartBadge();
+    typeof refreshWishlistBadge === "function" && refreshWishlistBadge();
+    typeof refreshNotifBadge    === "function" && refreshNotifBadge();
+    window.addEventListener('load', loadManageOrders);
+  </script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

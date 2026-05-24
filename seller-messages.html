@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="seller.html">Dashboard</a>
+      <a href="manage-orders.html">Orders</a>
+      <a href="seller-messages.html" class="msg-nav-link">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link"><span class="notif-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="margin-bottom:24px;">MESSAGES</h2>
+    <div id="messages-body"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+    refreshCartBadge();
+    typeof refreshNotifBadge    === "function" && refreshNotifBadge();
+    typeof refreshMessageBadge  === "function" && refreshMessageBadge();
+
+    var activeConv = null;
+
+    window.onload = async function () {
+      var user = null;
+      try { user = await authGetUser(); } catch(e) {}
+      if (!user) user = getCurrentUser();
+      var body = document.getElementById("messages-body");
+
+      if (!user || (user.role !== "seller" && user.role !== "owner")) {
+        body.innerHTML =
+          '<div style="text-align:center;padding:60px 20px;">' +
+            '<p style="color:#a0a0a0;margin-bottom:20px;">Sellers only.</p>' +
+            '<a href="login.html" class="btn">Log In</a>' +
+          '</div>';
+        return;
+      }
+
+      var params     = new URLSearchParams(window.location.search);
+      var openBuyer  = params.get("buyer");
+      if (openBuyer) {
+        activeConv = { buyerEmail: decodeURIComponent(openBuyer), sellerName: user.name };
+      }
+
+      renderSellerInbox(user);
+    };
+
+    function renderSellerInbox(user) {
+      var body  = document.getElementById("messages-body");
+
+      if (activeConv) {
+        renderSellerConversation(user, activeConv.buyerEmail);
+        return;
+      }
+
+      /* Show all conversations where this seller is involved */
+      var index = getChats().filter(function(c) { return c.sellerName === user.name; });
+      index.sort(function(a,b) { return new Date(b.lastDate) - new Date(a.lastDate); });
+
+      if (index.length === 0) {
+        body.innerHTML =
+          '<div style="text-align:center;padding:60px 20px;">' +
+            '<div style="font-size:48px;margin-bottom:16px;">✉️</div>' +
+            '<div style="font-size:16px;font-weight:700;color:#3a3a3a;margin-bottom:8px;">No messages yet</div>' +
+            '<p style="color:#606060;">Buyers will appear here when they message you.</p>' +
+          '</div>';
+        return;
+      }
+
+      body.innerHTML = '<div id="conv-list">' +
+        index.map(function(conv) {
+          var hasUnread = (conv.unreadSeller || 0) > 0;
+          var dateStr   = new Date(conv.lastDate).toLocaleDateString("en-ZA", { day:"numeric", month:"short" });
+          var initial   = conv.buyerEmail.charAt(0).toUpperCase();
+          return '<div class="conversation-row' + (hasUnread ? " unread" : "") + '" data-buyer="' + conv.buyerEmail + '">' +
+            '<div class="conv-avatar" style="background:#ffd600;color:#000;">' + initial + '</div>' +
+            '<div class="conv-info">' +
+              '<div class="conv-name">' + conv.buyerEmail + '</div>' +
+              '<div class="conv-preview">' + (conv.lastMessage || "No messages yet") + '</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">' +
+              '<span class="conv-date">' + dateStr + '</span>' +
+              (hasUnread ? '<span class="conv-unread-dot"></span>' : '') +
+            '</div>' +
+          '</div>';
+        }).join("") +
+      '</div>';
+
+      document.querySelectorAll(".conversation-row").forEach(function(row) {
+        row.addEventListener("click", function() {
+          activeConv = { buyerEmail: this.dataset.buyer, sellerName: user.name };
+          renderSellerConversation(user, this.dataset.buyer);
+        });
+      });
+    }
+
+    function renderSellerConversation(user, buyerEmail) {
+      var body = document.getElementById("messages-body");
+
+      markMessagesRead(buyerEmail, user.name, "seller");
+      typeof refreshMessageBadge  === "function" && refreshMessageBadge();
+
+      body.innerHTML =
+        '<div class="conv-header">' +
+          '<button class="conv-back-btn" id="back-btn">← Back</button>' +
+          '<div class="conv-avatar" style="width:36px;height:36px;font-size:14px;background:#ffd600;color:#000;">' +
+            buyerEmail.charAt(0).toUpperCase() +
+          '</div>' +
+          '<div>' +
+            '<div style="font-size:15px;font-weight:700;color:#f0f0f0;">' + buyerEmail + '</div>' +
+            '<div style="font-size:12px;color:#606060;">Buyer</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="full-chat-msgs" id="full-msgs"></div>' +
+        '<div class="full-chat-input-row">' +
+          '<input type="text" class="full-chat-input" id="reply-input" placeholder="Reply to buyer...">' +
+          '<button class="btn" id="reply-send-btn" style="padding:12px 20px;font-size:14px;">Send</button>' +
+        '</div>';
+
+      renderFullSellerMessages(buyerEmail, user.name);
+
+      document.getElementById("back-btn").addEventListener("click", function() {
+        activeConv = null;
+        renderSellerInbox(user);
+      });
+
+      var replyBtn   = document.getElementById("reply-send-btn");
+      var replyInput = document.getElementById("reply-input");
+
+      replyBtn.addEventListener("click", function() {
+        if (!replyInput.value.trim()) return;
+        sendMessage(buyerEmail, user.name, "seller", replyInput.value);
+        replyInput.value = "";
+        renderFullSellerMessages(buyerEmail, user.name);
+      });
+
+      replyInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") replyBtn.click();
+      });
+    }
+
+    function renderFullSellerMessages(buyerEmail, sellerName) {
+      var container = document.getElementById("full-msgs");
+      if (!container) return;
+      var msgs = getMessages(buyerEmail, sellerName);
+
+      if (msgs.length === 0) {
+        container.innerHTML = '<div style="text-align:center;color:#444;font-size:13px;padding:20px;">No messages yet.</div>';
+        return;
+      }
+
+      container.innerHTML = msgs.map(function(m) {
+        var isMe = m.sender === "seller";
+        var time = new Date(m.date).toLocaleTimeString("en-ZA", { hour:"2-digit", minute:"2-digit" });
+        return '<div class="chat-msg ' + (isMe ? "chat-msg-me" : "chat-msg-them") + '">' +
+          '<div class="chat-bubble">' + m.text + '</div>' +
+          '<div class="chat-time">' + time + '</div>' +
+        '</div>';
+      }).join("");
+
+      container.scrollTop = container.scrollHeight;
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

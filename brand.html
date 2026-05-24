@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brand | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Hero banner ── */
+    .brand-hero {
+      background: linear-gradient(135deg, #0d47a1, #1565c0);
+      color: white;
+      padding: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .brand-logo {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 4px solid white;
+      object-fit: cover;
+      background: rgba(41,121,255,0.1);
+      flex-shrink: 0;
+    }
+    .brand-logo-placeholder {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 4px solid white;
+      background: #2979ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: bold;
+      color: white;
+      flex-shrink: 0;
+    }
+    .brand-hero-info { flex: 1; min-width: 200px; }
+    .brand-hero-info h2 { font-size: 28px; margin-bottom: 6px; }
+    .brand-tagline { font-size: 15px; opacity: 0.85; margin-bottom: 10px; font-style: italic; }
+    .brand-location {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      background: rgba(255,255,255,0.15);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* ── Social + WhatsApp bar ── */
+    .brand-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+      align-items: center;
+    }
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #25d366;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 15px;
+      transition: background 0.2s;
+    }
+    .wa-btn:hover { background: #1ebe5d; }
+    .wa-icon { font-size: 20px; }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+    .social-btn:hover { opacity: 0.85; }
+    .social-ig { background: #e1306c; color: white; }
+    .social-fb { background: #1877f2; color: white; }
+    .social-tt { background: #010101; color: white; }
+    .social-tw { background: #1da1f2; color: white; }
+
+    /* ── Bio section ── */
+    .brand-bio-section {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+    .brand-bio-section h3 { color: #2979ff; margin-bottom: 12px; }
+    .brand-bio-section p  { color: #a0a0a0; line-height: 1.8; font-size: 15px; }
+
+    /* ── Products grid ── */
+    .section-heading {
+      font-size: 20px;
+      color: #2979ff;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #2a2a2a;
+    }
+    .cat-badge {
+      display: inline-block;
+      background: rgba(41,121,255,0.1);
+      color: #2979ff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin: 4px 0 8px;
+      text-transform: capitalize;
+    }
+    .stock-label { font-size: 12px; color: #606060; margin: 4px 0 8px; }
+    .low-stock   { color: #c62828 !important; font-weight: bold; }
+
+    .not-found {
+      text-align: center; padding: 60px 20px; color: #606060;
+    }
+    .not-found h3 { color: #c62828; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle"  aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="brand-body"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    window.onload = function () {
+      refreshCartBadge();
+
+      const params = new URLSearchParams(window.location.search);
+      const slug   = params.get("brand");
+      const body   = document.getElementById("brand-body");
+
+      if (!slug) {
+        body.innerHTML = `<div class="not-found"><h3>No brand specified.</h3><a href="brands.html" class="btn">Browse Brands</a></div>`;
+        return;
+      }
+
+      const brand = getBrandBySlug(slug);
+
+      if (!brand) {
+        body.innerHTML = `<div class="not-found"><h3>Brand not found.</h3><p>This brand may not have set up their profile yet.</p><a href="brands.html" class="btn">Browse Brands</a></div>`;
+        return;
+      }
+
+      /* Update page title */
+      document.title = brand.brandName + " | KasiTaylored Studio";
+
+      /* Logo. either uploaded image or initial letter */
+      const logoHTML = brand.logo
+        ? `<img class="brand-logo" src="${brand.logo}" alt="${brand.brandName} logo">`
+        : `<div class="brand-logo-placeholder">${brand.brandName.charAt(0).toUpperCase()}</div>`;
+
+      /* Social buttons */
+      const socials = [
+        brand.instagram ? `<a class="social-btn social-ig" href="https://instagram.com/${brand.instagram}" target="_blank"> @${brand.instagram}</a>` : "",
+        brand.facebook  ? `<a class="social-btn social-fb" href="https://facebook.com/${brand.facebook}"  target="_blank"> ${brand.facebook}</a>`   : "",
+        brand.tiktok    ? `<a class="social-btn social-tt" href="https://tiktok.com/@${brand.tiktok}"     target="_blank"> @${brand.tiktok}</a>`      : "",
+        brand.twitter   ? `<a class="social-btn social-tw" href="https://twitter.com/${brand.twitter}"   target="_blank"> @${brand.twitter}</a>`     : ""
+      ].filter(Boolean).join("");
+
+      /* WhatsApp. encode a pre-filled message */
+      const waMsg  = encodeURIComponent(`Hi! I found your brand on KasiTaylored Studio and I'm interested in your products.`);
+      const waLink = `https://wa.me/${brand.whatsapp.replace(/\D/g,"")}?text=${waMsg}`;
+
+      /* Products belonging to this seller */
+      const sellerProducts = getSellerProducts().filter(p =>
+        p.seller === brand.sellerName && p.quantity > 0
+      );
+
+      const productsHTML = sellerProducts.length === 0
+        ? `<p style="color:#888;">No products listed yet.</p>`
+        : sellerProducts.map(p => {
+            const avg = getAverageRating(p.id);
+            const cnt = getReviews(p.id).length;
+            const starsHTML = avg > 0
+              ? renderStars(avg, "sm") + ` <span style="font-size:11px;color:#606060;">(${cnt})</span>`
+              : `<span style="font-size:11px;color:#606060;">No reviews yet</span>`;
+            return `
+            <div class="product-card" data-category="${p.category}">
+              <a href="product.html?id=${p.id}&source=seller" style="text-decoration:none;color:inherit;">
+                <img src="${p.image}" alt="${p.name}">
+                <span class="cat-badge">${p.category}</span>
+                <h3>${p.name}</h3>
+              </a>
+              <div style="text-align:center;margin:4px 0;">${starsHTML}</div>
+              <p>R${p.price}</p>
+              <p class="stock-label ${p.quantity < 5 ? 'low-stock' : ''}">Stock: ${p.quantity}</p>
+              <div class="card-actions">
+                <button class="btn" onclick="addToCart(${p.id}, 'seller')">Add to Cart</button>
+                ${heartButtonHTML(p.id, 'seller')}
+              </div>
+            </div>`;
+          }).join("");
+
+      body.innerHTML = `
+        <!-- Hero -->
+        <div class="brand-hero">
+          ${logoHTML}
+          <div class="brand-hero-info">
+            <h2>${brand.brandName}</h2>
+            ${brand.tagline ? `<p class="brand-tagline">"${brand.tagline}"</p>` : ""}
+            <span class="brand-location"> ${brand.location}</span>
+          </div>
+        </div>
+
+        <!-- WhatsApp + Socials -->
+        <div class="brand-actions">
+          <a class="wa-btn" href="${waLink}" target="_blank">
+            <span class="wa-icon"></span> WhatsApp Us
+          </a>
+          ${socials}
+        </div>
+
+        <!-- Bio -->
+        <div class="brand-bio-section">
+          <h3>Our Story</h3>
+          <p>${brand.bio.replace(/\n/g, "<br>")}</p>
+        </div>
+
+        <!-- Filter bar -->
+        <h3 class="section-heading">Products by ${brand.brandName}</h3>
+        <div class="filter-bar" style="margin-bottom:12px;">
+          <input type="text" id="search" placeholder="Search products..."
+                 style="flex:1;min-width:140px;padding:8px 14px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;color:#f0f0f0;font-size:13px;">
+          <select id="sort-select" aria-label="Sort">
+            <option value="default">Sort: Default</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+          <div class="price-range-wrap">
+            <div class="price-range-label-row">
+              <span>Price</span>
+              <span id="price-range-label">R0. Any</span>
+            </div>
+            <div class="price-sliders">
+              <input type="range" id="min-price" min="0" max="5000" step="50" value="0" aria-label="Min price">
+              <input type="range" id="max-price" min="0" max="5000" step="50" value="5000" aria-label="Max price">
+            </div>
+          </div>
+        </div>
+        <div class="active-tags-row" id="active-tags"></div>
+        <div class="grid" id="brand-product-grid">${productsHTML}</div>`;
+    };
+
+    /* Init filter engine after brand page renders */
+    function initBrandFilters() {
+      tagSellerProductsWithBrand();
+      initFilterEngine();
+    }
+
+    /* Init chat bubble using brand's WhatsApp number */
+    if (brand) {
+      initChatBubble(brand.sellerName, brand.whatsapp || "");
+    }
+  </script>
+
+
+  <script>
+    /* Mobile nav toggle */
+    document.addEventListener('DOMContentLoaded', function() {
+      var toggle = document.querySelector('.nav-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', function() {
+          document.querySelector('nav').classList.toggle('open');
+        });
+      }
+    });
+  </script>
+  <script>
+    (function() {
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("kts_user")); } catch(e) {}
+      var el = document.getElementById("profile-nav-link");
+      if (el && u && u.name) {
+        el.textContent = u.name.split(" ")[0];
+        el.title = "My Profile";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

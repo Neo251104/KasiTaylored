@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle"  aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Contact Us</h2>
+    <p style="color:#aaa;margin-bottom:24px;">Have a question, want to become a seller, or need support? We'd love to hear from you.</p>
+
+    <div id="contact-success" style="display:none;background:#1b3a1b;border:1px solid #2e7d32;border-radius:8px;padding:20px;text-align:center;margin-bottom:20px;">
+      <div style="font-size:32px;margin-bottom:8px;"></div>
+      <strong style="color:#81c784;">Message sent!</strong>
+      <p style="color:#aaa;margin-top:6px;font-size:14px;">We'll get back to you within 24 hours.</p>
+    </div>
+
+    <form id="contact-form">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" placeholder="Your full name" required>
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" placeholder="your@email.com" required>
+
+      <label for="subject">Subject</label>
+      <select id="subject" name="subject">
+        <option value="General Enquiry">General Enquiry</option>
+        <option value="Become a Seller">Become a Seller</option>
+        <option value="Order Support">Order Support</option>
+        <option value="Technical Issue">Technical Issue</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="5" placeholder="Tell us how we can help..." required></textarea>
+
+      <button type="submit" class="btn" style="width:100%;margin-top:8px;" id="contact-submit-btn">Send Message</button>
+    </form>
+
+    <div style="margin-top:32px;padding:20px;background:#111;border:1px solid #2a2a2a;border-radius:8px;">
+      <h3 style="color:#2979ff;margin-bottom:12px;">Other Ways to Reach Us</h3>
+      <p style="margin:6px 0;"><strong>WhatsApp:</strong> <a href="https://wa.me/27725409386" target="_blank" style="color:#25D366;">+27 72 540 9386</a></p>
+      <p style="margin:6px 0;"><strong>Email:</strong> <a href="mailto:kasitayloredstudio@gmail.com" style="color:#2979ff;">kasitayloredstudio@gmail.com</a></p>
+      <p style="margin:6px 0;"><strong>Location:</strong> Mashishing, Mpumalanga, South Africa</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio</p>
+  </footer>
+
+
+  <script>
+    /* Mobile nav toggle */
+    document.addEventListener('DOMContentLoaded', function() {
+      var toggle = document.querySelector('.nav-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', function() {
+          document.querySelector('nav').classList.toggle('open');
+        });
+      }
+
+      /* Contact form — powered by EmailJS */
+      var form = document.getElementById("contact-form");
+      var btn  = document.getElementById("contact-submit-btn");
+      if (form) {
+        form.addEventListener("submit", async function(e) {
+          e.preventDefault();
+          var fromName  = document.getElementById("name").value.trim();
+          var fromEmail = document.getElementById("email").value.trim();
+          var subject   = document.getElementById("subject").value;
+          var message   = document.getElementById("message").value.trim();
+
+          if (!fromName || !fromEmail || !message) {
+            alert("Please fill in all required fields.");
+            return;
+          }
+
+          btn.disabled    = true;
+          btn.textContent = "Sending…";
+
+          try {
+            /* Wait for EmailJS to be ready */
+            var attempts = 0;
+            while (typeof emailContactForm !== "function" && attempts < 20) {
+              await new Promise(function(r) { setTimeout(r, 100); });
+              attempts++;
+            }
+
+            if (typeof emailContactForm !== "function") {
+              throw new Error("Email service not loaded.");
+            }
+
+            await emailContactForm({ fromName, fromEmail, subject, message });
+
+            /* Show success */
+            form.style.display = "none";
+            var success = document.getElementById("contact-success");
+            if (success) {
+              success.style.display = "block";
+            } else {
+              /* Create success message if div doesn't exist */
+              var s = document.createElement("div");
+              s.style.cssText = "text-align:center;padding:40px;background:#111;border:1px solid #00e676;border-radius:12px;";
+              s.innerHTML = '<div style="font-size:48px;margin-bottom:16px;">✅</div>'
+                + '<h3 style="color:#00e676;font-size:22px;margin-bottom:10px;">MESSAGE SENT!</h3>'
+                + '<p style="color:#a0a0a0;">Thank you for reaching out. We'll get back to you within 24 hours.</p>';
+              form.parentNode.insertBefore(s, form.nextSibling);
+            }
+          } catch(err) {
+            console.error("Contact form error:", err);
+            btn.disabled    = false;
+            btn.textContent = "Send Message";
+            alert("Message could not be sent. Please WhatsApp us at +27 72 540 9386 or email kasitayloredstudio@gmail.com");
+          }
+        });
+      }
+    });
+  </script>
+  <script>
+    (function() {
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("kts_user")); } catch(e) {}
+      var el = document.getElementById("profile-nav-link");
+      if (el && u && u.name) {
+        el.textContent = u.name.split(" ")[0];
+        el.title = "My Profile";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

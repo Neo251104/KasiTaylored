@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="margin-bottom:20px;">Shop</h2>
+
+    <!-- SEARCH -->
+    <input type="text" id="search" placeholder="Search products..." aria-label="Search products">
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <select id="sort-select" aria-label="Sort by">
+        <option value="default">Sort: Default</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="newest">Newest First</option>
+        <option value="rating">Top Rated</option>
+      </select>
+      <select id="brand-filter" aria-label="Filter by brand">
+        <option value="all">All Brands</option>
+      </select>
+      <div class="price-range-wrap">
+        <div class="price-range-label-row">
+          <span>Price range</span>
+          <span id="price-range-label">R0. Any</span>
+        </div>
+        <div class="price-sliders">
+          <input type="range" id="min-price" min="0" max="5000" step="50" value="0" aria-label="Min price">
+          <input type="range" id="max-price" min="0" max="5000" step="50" value="5000" aria-label="Max price">
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY FILTERS -->
+    <div class="filters">
+      <button type="button" data-filter="all" class="active">All</button>
+      <button type="button" data-filter="jacket">Jackets</button>
+      <button type="button" data-filter="shirt">T-Shirts</button>
+      <button type="button" data-filter="hoodie">Hoodies</button>
+      <button type="button" data-filter="sneakers">Sneakers</button>
+      <button type="button" data-filter="dress">Dresses</button>
+      <button type="button" data-filter="suit">Suits</button>
+      <button type="button" data-filter="other">Other</button>
+    </div>
+
+    <!-- ACTIVE FILTER TAGS -->
+    <div class="active-tags-row" id="active-tags"></div>
+
+    <!-- SELLER PRODUCTS (from Supabase) -->
+    <p class="section-title">Seller Products</p>
+    <div id="seller-products-shop" class="grid"></div>
+
+
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      /* Nav toggle */
+      document.querySelector('.nav-toggle').addEventListener('click', function () {
+        document.querySelector('nav').classList.toggle('open');
+      });
+
+      /* Profile nav link */
+      var u = null; try { u = JSON.parse(localStorage.getItem("kts_user")); } catch(e) {}
+      var el = document.getElementById("profile-nav-link");
+      if (el && u && u.name) { el.textContent = u.name.split(" ")[0]; el.href = "profile.html"; }
+
+      /* Filter engine is now bootstrapped inside loadShop() itself so
+         category buttons work as soon as cards are in the DOM.
+         initCompareTray/updateCompareButtons still run here for the compare tray. */
+      initCompareTray();
+      updateCompareButtons();
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

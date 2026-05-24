@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Centre | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Hero ── */
+    .faq-hero {
+      text-align: center;
+      padding: 48px 20px 36px;
+      position: relative;
+    }
+    .faq-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(41,121,255,0.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .faq-hero h2 {
+      font-size: clamp(32px, 6vw, 56px);
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffffff, #a0c4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .faq-hero p { font-size: 15px; color: #606060; max-width: 480px; margin: 0 auto 28px; }
+
+    /* ── Search ── */
+    .faq-search-wrap {
+      max-width: 480px;
+      margin: 0 auto 36px;
+      position: relative;
+    }
+    .faq-search {
+      width: 100%;
+      padding: 14px 20px 14px 44px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 30px;
+      color: #f0f0f0;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s;
+      display: block;
+    }
+    .faq-search:focus { outline: none; border-color: #2979ff; }
+    .faq-search::placeholder { color: #444; }
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #444;
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    /* ── Tabs ── */
+    .faq-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .faq-tab {
+      padding: 10px 22px;
+      border-radius: 30px;
+      border: 1px solid #2a2a2a;
+      background: #111;
+      color: #606060;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      min-height: 40px;
+    }
+    .faq-tab:hover { color: #f0f0f0; border-color: #3a3a3a; transform: none; }
+    .faq-tab.active {
+      background: #2979ff;
+      border-color: #2979ff;
+      color: white;
+      box-shadow: 0 2px 12px rgba(41,121,255,0.35);
+    }
+
+    /* ── Tab panels ── */
+    .faq-panel { display: none; }
+    .faq-panel.active { display: block; }
+
+    /* ── Section heading ── */
+    .faq-section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: #2979ff;
+      margin: 28px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Accordion items ── */
+    .faq-item {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .faq-item:hover { border-color: #3a3a3a; }
+    .faq-item.open  { border-color: rgba(41,121,255,0.3); }
+
+    .faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      cursor: pointer;
+      gap: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .faq-question-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f0f0f0;
+      flex: 1;
+      line-height: 1.4;
+    }
+    .faq-chevron {
+      color: #606060;
+      font-size: 18px;
+      flex-shrink: 0;
+      transition: transform 0.25s;
+      line-height: 1;
+    }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); color: #2979ff; }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 20px;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 400px;
+      padding: 0 20px 18px;
+    }
+    .faq-answer p  { font-size: 14px; color: #a0a0a0; line-height: 1.8; margin-bottom: 8px; }
+    .faq-answer p:last-child { margin-bottom: 0; }
+    .faq-answer ul { padding-left: 18px; }
+    .faq-answer li { font-size: 14px; color: #a0a0a0; line-height: 1.8; }
+    .faq-answer a  { color: #2979ff; }
+
+    /* ── Contact card ── */
+    .contact-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      margin-top: 32px;
+    }
+    .contact-card h3 { font-size: 22px; letter-spacing: 2px; margin-bottom: 10px; }
+    .contact-card p  { color: #606060; font-size: 14px; margin-bottom: 20px; }
+    .contact-links {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .contact-link:hover { opacity: 0.85; }
+    .contact-link.email { background: rgba(41,121,255,0.12); color: #448aff; border: 1px solid rgba(41,121,255,0.25); }
+    .contact-link.whatsapp { background: rgba(37,211,102,0.1); color: #25d366; border: 1px solid rgba(37,211,102,0.25); }
+    .contact-link.seller  { background: rgba(255,214,0,0.1); color: #ffd600; border: 1px solid rgba(255,214,0,0.25); }
+
+    /* ── No results ── */
+    .no-faq-results {
+      text-align: center;
+      padding: 48px 20px;
+      color: #606060;
+    }
+    .no-faq-results .icon { font-size: 40px; display: block; margin-bottom: 12px; color: #2a2a2a; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="faq.html">Help</a>
+      <a href="messages.html" class="msg-nav-link">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <div class="faq-hero">
+      <div class="hero-accent">Help Centre</div>
+      <h2>HOW CAN WE HELP?</h2>
+      <p>Find answers to common questions about buying, selling, payments and more on KasiTaylored Studio.</p>
+    </div>
+
+    <!-- Search -->
+    <div class="faq-search-wrap">
+      <span class="search-icon"></span>
+      <input type="text" class="faq-search" id="faq-search" placeholder="Search questions...">
+    </div>
+
+    <!-- Tabs -->
+    <div class="faq-tabs">
+      <button class="faq-tab active" data-tab="buyers"> For Buyers</button>
+      <button class="faq-tab" data-tab="sellers"> For Sellers</button>
+      <button class="faq-tab" data-tab="general">ℹ️ General</button>
+    </div>
+
+    <!-- ── BUYERS TAB ── -->
+    <div class="faq-panel active" id="tab-buyers">
+
+      <div class="faq-section-title">️ Ordering</div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I place an order?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Browse the Shop or Brands pages, add items to your cart, then click "Proceed to Checkout". Fill in your delivery details and click Pay to complete your order via PayFast.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">Do I need an account to buy?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Yes. you need to sign up or log in before adding items to your cart. This lets us save your order history and allows sellers to contact you about your order.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">Can I cancel or change my order?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Once an order is placed, contact the seller directly via the Messages feature as quickly as possible. Cancellations are at the seller's discretion and depend on whether the item has already been prepared.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do discount codes work?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>On the checkout page, enter your discount code in the promo code field and click Apply. If the code is valid and meets the minimum order requirement, the discount will be applied to your total before payment.</p>
+        </div>
+      </div>
+
+      <div class="faq-section-title"> Payments</div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">What payment methods are accepted?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>We use PayFast, South Africa's trusted payment gateway. PayFast supports:</p>
+          <ul>
+            <li>Credit and debit cards (Visa, Mastercard)</li>
+            <li>Instant EFT (via your bank)</li>
+            <li>Mobicred</li>
+            <li>SCode</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">Is it safe to pay on KasiTaylored Studio?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Yes. All payments are processed securely through PayFast. We never store your card details. PayFast is PCI-DSS compliant and used by thousands of South African businesses.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">What happens if my payment fails?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>If your payment fails, you'll be returned to your cart. Your items will still be saved. Try again with a different payment method, or contact your bank if the issue persists.</p>
+        </div>
+      </div>
+
+      <div class="faq-section-title"> Delivery</div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How does delivery work?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Each seller ships directly to you from their location. Delivery times and costs vary by seller. Check the seller's brand page or message them before ordering to confirm delivery details for your area.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I track my order?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Go to <a href="orders.html">My Orders</a> to see the status of all your orders. Sellers update the status as your order progresses (Processing → Shipped → Out for Delivery → Delivered). You'll see a visual timeline for each order.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">What if my order doesn't arrive?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>First, message the seller directly through the Messages feature. If you're unable to resolve the issue, contact us at <a href="/cdn-cgi/l/email-protection#ace2c9c3c4c3dcc9dbc9c0c09899eccbc1cdc5c082cfc3c1"><span class="__cf_email__" data-cfemail="410f242e292e312436242d2d757401262c20282d6f222e2c">[email&#160;protected]</span></a> with your order reference number.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── SELLERS TAB ── -->
+    <div class="faq-panel" id="tab-sellers">
+
+      <div class="faq-section-title"> Listing Products</div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I start selling on KasiTaylored Studio?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Sign up for an account, then ask the platform owner to set your role to "seller". Once you're a seller, you can access the Seller Dashboard to add products and set up your brand profile.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I add a product?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Go to the <a href="seller.html">Seller Dashboard</a> and fill in the Add New Product form. You'll need:</p>
+          <ul>
+            <li>Product name and price</li>
+            <li>Category (jacket, t-shirt, hoodie, etc.)</li>
+            <li>Stock quantity</li>
+            <li>A description</li>
+            <li>A product image</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">What happens when a product sells out?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>When a product's stock quantity reaches zero, it is automatically removed from the shop so buyers can no longer purchase it. You can re-add it from the seller dashboard when new stock is available.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I set up my brand profile?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Go to <a href="brand-setup.html">My Brand</a> from the seller dashboard. You can upload a logo, write your brand story, add your location, WhatsApp number, and social media links. Your brand page is public and visible to all buyers.</p>
+        </div>
+      </div>
+
+      <div class="faq-section-title"> Earnings & Payouts</div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How much commission does KasiTaylored Studio charge?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>KasiTaylored Studio charges a 10% commission on each sale. For example, if you sell a jacket for R500, you receive R450. This commission covers platform maintenance, payment processing support, and visibility.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I get paid?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>The platform owner reviews your earnings in the <a href="earnings.html">Earnings</a> dashboard and marks your payout as paid once funds are transferred. You'll see your pending and paid amounts at any time in your earnings tracker.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I create a discount code?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Go to <a href="discount-codes.html">Discount Codes</a> from your dashboard. You can create percentage-off codes or free shipping codes, set expiry dates, usage limits, and minimum order amounts.</p>
+        </div>
+      </div>
+
+      <div class="faq-section-title"> Orders & Customers</div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I manage orders?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Go to <a href="manage-orders.html">Manage Orders</a> to see all orders. You can update the status of each order (Processing, Shipped, Out for Delivery, Delivered) and cancel orders if needed.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I communicate with buyers?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Buyers can message you directly from your product pages and brand page. Check <a href="seller-messages.html">Messages</a> in your dashboard to reply. You can also share your WhatsApp number on your brand profile for direct contact.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── GENERAL TAB ── -->
+    <div class="faq-panel" id="tab-general">
+
+      <div class="faq-section-title"> About the Platform</div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">What is KasiTaylored Studio?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>KasiTaylored Studio is a digital fashion marketplace built for small and local tailoring businesses, especially those in township ("kasi") communities in South Africa. It gives local fashion creators an online presence to showcase and sell their work beyond their physical location.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">Is KasiTaylored Studio free to use?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Browsing and buying is completely free. Sellers pay a 10% commission only when a sale is made. there are no monthly fees or listing fees.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">Which areas does KasiTaylored Studio serve?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>KasiTaylored Studio is based in South Africa and primarily serves local buyers and sellers. Delivery reach depends on each individual seller. contact them directly to confirm if they deliver to your area.</p>
+        </div>
+      </div>
+
+      <div class="faq-section-title"> Contact & Support</div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I contact support?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>You can reach us via the <a href="contact.html">Contact page</a>, email us directly, or WhatsApp us. We aim to respond within 24 hours on business days.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I report a problem with a seller or product?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Email us at <a href="/cdn-cgi/l/email-protection#763813191e19061301131a1a424336111b171f1a5815191b"><span class="__cf_email__" data-cfemail="410f242e292e312436242d2d757401262c20282d6f222e2c">[email&#160;protected]</span></a> with the order reference number and a description of the issue. We take all reports seriously and will investigate promptly.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <span class="faq-question-text">How do I leave a review?</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <p>Open any product page and scroll down to the Reviews section. Log in, choose a star rating, write your review, and click Submit. If you purchased the product, your review will show a Verified Purchase badge automatically.</p>
+        </div>
+      </div>
+
+      <!-- Contact card -->
+      <div class="contact-card">
+        <h3>STILL NEED HELP?</h3>
+        <p>Our team is ready to assist you. Reach out through any of the channels below.</p>
+        <div class="contact-links">
+          <a href="mailto:Neohopewell45@gmail.com" class="contact-link email"> Email Us</a>
+          <button class="contact-link whatsapp" id="wa-btn" style="cursor:pointer;" onclick="void(0)",'_blank')" style="cursor:pointer;font-family:'Inter',sans-serif;"> WhatsApp</button>
+          <a href="contact.html" class="contact-link seller">✉️ Contact Form</a>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+    refreshCartBadge();
+    refreshWishlistBadge();
+    refreshNotifBadge();
+    refreshMessageBadge();
+
+    /* ── Tabs ── */
+    document.querySelectorAll('.faq-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.faq-tab').forEach(function(t) { t.classList.remove('active'); });
+        document.querySelectorAll('.faq-panel').forEach(function(p) { p.classList.remove('active'); });
+        this.classList.add('active');
+        document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+        /* Clear search when switching tabs */
+        document.getElementById('faq-search').value = '';
+        showAllItems();
+      });
+    });
+
+    /* ── Accordion ── */
+    document.querySelectorAll('.faq-question').forEach(function(q) {
+      q.addEventListener('click', function() {
+        var item = this.parentElement;
+        var wasOpen = item.classList.contains('open');
+        /* Close all in same panel */
+        var panel = item.closest('.faq-panel');
+        panel.querySelectorAll('.faq-item').forEach(function(i) { i.classList.remove('open'); });
+        if (!wasOpen) item.classList.add('open');
+      });
+    });
+
+    /* ── Search ── */
+    document.getElementById('faq-search').addEventListener('input', function() {
+      var q = this.value.toLowerCase().trim();
+      if (!q) { showAllItems(); return; }
+
+      /* Search across all panels */
+      var found = false;
+      document.querySelectorAll('.faq-item').forEach(function(item) {
+        var qText = (item.querySelector('.faq-question-text') || {}).textContent || '';
+        var aText = (item.querySelector('.faq-answer') || {}).textContent || '';
+        var match = qText.toLowerCase().includes(q) || aText.toLowerCase().includes(q);
+        item.style.display = match ? '' : 'none';
+        if (match) {
+          /* Make the panel containing this item active */
+          var panel = item.closest('.faq-panel');
+          if (panel) {
+            document.querySelectorAll('.faq-panel').forEach(function(p) { p.classList.remove('active'); });
+            document.querySelectorAll('.faq-tab').forEach(function(t) { t.classList.remove('active'); });
+            panel.classList.add('active');
+            var tabId = panel.id.replace('tab-', '');
+            var tab = document.querySelector('.faq-tab[data-tab="' + tabId + '"]');
+            if (tab) tab.classList.add('active');
+            found = true;
+          }
+          if (match) item.classList.add('open');
+        }
+      });
+
+      /* Section titles. hide if no visible items below */
+      document.querySelectorAll('.faq-section-title').forEach(function(title) {
+        var next = title.nextElementSibling;
+        var hasVisible = false;
+        while (next && !next.classList.contains('faq-section-title')) {
+          if (next.classList.contains('faq-item') && next.style.display !== 'none') hasVisible = true;
+          next = next.nextElementSibling;
+        }
+        title.style.display = hasVisible ? '' : 'none';
+      });
+    });
+
+    function showAllItems() {
+      document.querySelectorAll('.faq-item').forEach(function(item) { item.style.display = ''; item.classList.remove('open'); });
+      document.querySelectorAll('.faq-section-title').forEach(function(t) { t.style.display = ''; });
+    }
+  </script>
+
+  <script>
+  /* FAQ accordion and tabs. standalone, no dependencies */
+  (function() {
+    /* Tabs */
+    document.querySelectorAll('.faq-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.faq-tab').forEach(function(t) { t.classList.remove('active'); });
+        document.querySelectorAll('.faq-panel').forEach(function(p) { p.classList.remove('active'); });
+        this.classList.add('active');
+        var panel = document.getElementById('tab-' + this.dataset.tab);
+        if (panel) panel.classList.add('active');
+        var si = document.getElementById('faq-search'); if(si) si.value = '';
+        showAll();
+      });
+    });
+    /* Accordion */
+    document.querySelectorAll('.faq-question').forEach(function(q) {
+      q.addEventListener('click', function() {
+        var item = this.parentElement;
+        var wasOpen = item.classList.contains('open');
+        var panel = item.closest('.faq-panel');
+        if (panel) panel.querySelectorAll('.faq-item').forEach(function(i) { i.classList.remove('open'); });
+        if (!wasOpen) item.classList.add('open');
+      });
+    });
+    /* Search */
+    var si = document.getElementById('faq-search');
+    if (si) si.addEventListener('input', function() {
+      var q = this.value.toLowerCase().trim();
+      if (!q) { showAll(); return; }
+      document.querySelectorAll('.faq-item').forEach(function(item) {
+        var qt = (item.querySelector('.faq-question-text')||{}).textContent||'';
+        var at = (item.querySelector('.faq-answer')||{}).textContent||'';
+        var match = qt.toLowerCase().includes(q)||at.toLowerCase().includes(q);
+        item.style.display = match ? '' : 'none';
+        if (match) item.classList.add('open');
+      });
+    });
+    function showAll() {
+      document.querySelectorAll('.faq-item').forEach(function(i){i.style.display='';i.classList.remove('open');});
+    }
+    /* WhatsApp button */
+    var waBtn = document.getElementById('wa-btn');
+    if (waBtn) waBtn.addEventListener('click', function() {
+      window.open('https://wa.me/27725409386?text=Hi%20KasiTaylored%20Studio%2C%20I%20need%20help', '_blank');
+    });
+  })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

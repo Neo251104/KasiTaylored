@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Products | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .compare-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .compare-page-header h2 { font-size: 36px; letter-spacing: 3px; }
+
+    /* Comparison table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    /* Product image header row */
+    .compare-table .product-col {
+      text-align: center;
+      padding: 20px 16px;
+      border-bottom: 2px solid #2a2a2a;
+      vertical-align: top;
+    }
+    .compare-table .label-col {
+      width: 140px;
+      padding: 14px 16px;
+      color: #606060;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      vertical-align: middle;
+      border-bottom: 1px solid #1a1a1a;
+      white-space: nowrap;
+    }
+
+    .compare-img {
+      width: 100%;
+      max-width: 160px;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #1a1a1a;
+      margin-bottom: 12px;
+    }
+    .compare-img-placeholder {
+      width: 160px;
+      height: 160px;
+      border-radius: 10px;
+      background: #1a1a1a;
+      margin: 0 auto 12px;
+    }
+    .compare-product-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f0f0f0;
+      margin-bottom: 6px;
+    }
+    .remove-compare-btn {
+      background: transparent;
+      border: 1px solid #2a2a2a;
+      color: #606060;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+      font-family: 'Inter', sans-serif;
+      min-height: unset;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .remove-compare-btn:hover { color: #ff1744; border-color: rgba(255,23,68,0.3); transform: none; }
+
+    /* Data rows */
+    .compare-table td.data-cell {
+      text-align: center;
+      padding: 14px 12px;
+      border-bottom: 1px solid #1a1a1a;
+      font-size: 14px;
+      color: #a0a0a0;
+      vertical-align: middle;
+    }
+    .compare-table tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+
+    /* Highlight best value */
+    .best-price { color: #00e676 !important; font-weight: 700; }
+    .best-rating { color: #ffd600 !important; font-weight: 700; }
+    .in-stock-cell { color: #00e676; font-weight: 700; }
+    .out-stock-cell { color: #ff1744; font-weight: 700; }
+
+    /* Add to cart row */
+    .compare-table .action-cell {
+      text-align: center;
+      padding: 16px 12px;
+      border-top: 2px solid #2a2a2a;
+    }
+
+    .empty-compare {
+      text-align: center;
+      padding: 80px 20px;
+    }
+    .empty-compare .icon { font-size: 56px; color: #2a2a2a; display: block; margin-bottom: 16px; }
+    .empty-compare h3 { font-size: 24px; color: #3a3a3a; letter-spacing: 2px; margin-bottom: 10px; }
+    .empty-compare p { color: #606060; margin-bottom: 24px; }
+
+    /* Rating stars in table */
+    .compare-stars { font-size: 16px; }
+    .desc-cell {
+      font-size: 12px;
+      color: #606060;
+      line-height: 1.6;
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    @media (max-width: 600px) {
+      .compare-table .label-col { width: 90px; font-size: 10px; padding: 10px 8px; }
+      .compare-table .product-col,
+      .compare-table td.data-cell,
+      .compare-table .action-cell { padding: 10px 8px; }
+      .compare-img { max-width: 100px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="notifications.html" class="notif-nav-link"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="compare-page-header">
+      <h2>COMPARE PRODUCTS</h2>
+      <button class="btn-outline btn" id="clear-compare-btn">Clear All</button>
+    </div>
+    <div id="compare-body"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  
+  <script>
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+
+    refreshCartBadge();
+    typeof refreshWishlistBadge === "function" && refreshWishlistBadge();
+    typeof refreshNotifBadge    === "function" && refreshNotifBadge();
+
+    document.getElementById("clear-compare-btn").addEventListener("click", function () {
+      clearCompareList();
+      renderComparePage();
+    });
+
+    window.onload = renderComparePage;
+
+    function renderComparePage() {
+      var body    = document.getElementById("compare-body");
+      var list    = getCompareList();
+
+      if (list.length === 0) {
+        body.innerHTML =
+          '<div class="empty-compare">' +
+            '<span class="icon">️</span>' +
+            '<h3>NOTHING TO COMPARE</h3>' +
+            '<p>Add products using the "+ Compare" button on any product card.</p>' +
+            '<a href="portfolio.html" class="btn">Browse Products</a>' +
+          '</div>';
+        return;
+      }
+
+      /* Find best price and best rating for highlighting */
+      var prices  = list.map(function(p) { return Number(p.price); });
+      var minPrice = Math.min.apply(null, prices);
+      var ratings  = list.map(function(p) { return getAverageRating(p.id); });
+      var maxRating = Math.max.apply(null, ratings);
+
+      /* Build table */
+      var cols = list.length + 1; /* label col + product cols */
+
+      /* Header row. product images + names */
+      var headerCells = list.map(function(p) {
+        return '<td class="product-col">' +
+          (p.image
+            ? '<img class="compare-img" src="' + p.image + '" alt="' + p.name + '">'
+            : '<div class="compare-img-placeholder"></div>') +
+          '<div class="compare-product-name">' + p.name + '</div>' +
+          '<button class="remove-compare-btn" data-id="' + p.id + '">Remove</button>' +
+        '</td>';
+      }).join("");
+
+      /* Price row */
+      var priceRow = '<tr><td class="label-col">Price</td>' +
+        list.map(function(p) {
+          var isBest = Number(p.price) === minPrice && list.length > 1;
+          return '<td class="data-cell ' + (isBest ? "best-price" : "") + '">' +
+            'R' + Number(p.price).toFixed(2) +
+            (isBest ? ' <span style="font-size:10px;">✓ Best</span>' : '') +
+          '</td>';
+        }).join("") + '</tr>';
+
+      /* Category row */
+      var catRow = '<tr><td class="label-col">Category</td>' +
+        list.map(function(p) {
+          return '<td class="data-cell"><span class="cat-badge">' + (p.category || " ") + '</span></td>';
+        }).join("") + '</tr>';
+
+      /* Rating row */
+      var ratingRow = '<tr><td class="label-col">Rating</td>' +
+        list.map(function(p) {
+          var avg = getAverageRating(p.id);
+          var cnt = getReviews(p.id).length;
+          var isBest = avg === maxRating && maxRating > 0 && list.length > 1;
+          return '<td class="data-cell ' + (isBest ? "best-rating" : "") + '">' +
+            (avg > 0
+              ? '<span class="compare-stars">' + renderStars(avg, "sm") + '</span> ' +
+                '<span style="font-size:12px;color:#606060;">(' + cnt + ')</span>' +
+              : '<span style="color:#3a3a3a;font-size:12px;">No reviews</span>') +
+          '</td>';
+        }).join("") + '</tr>';
+
+      /* Stock row */
+      var stockRow = '<tr><td class="label-col">Stock</td>' +
+        list.map(function(p) {
+          var qty = p.quantity;
+          if (qty === undefined || qty === null) qty = 10;
+          var cls  = qty > 5 ? "in-stock-cell" : qty > 0 ? "data-cell" : "out-stock-cell";
+          var lbl  = qty === 0 ? "Out of Stock" : qty <= 5 ? qty + " left ️" : "In Stock ✓";
+          return '<td class="data-cell ' + cls + '">' + lbl + '</td>';
+        }).join("") + '</tr>';
+
+      /* Seller row */
+      var sellerRow = '<tr><td class="label-col">Seller</td>' +
+        list.map(function(p) {
+          var brand = getAllBrands().find(function(b) { return b.sellerName === p.seller; });
+          var link  = brand
+            ? '<a href="brand.html?brand=' + brand.slug + '" style="color:#2979ff;">' + brand.brandName + '</a>'
+            : (p.seller || "KasiTaylored Studio");
+          return '<td class="data-cell">' + link + '</td>';
+        }).join("") + '</tr>';
+
+      /* Description row */
+      var descRow = '<tr><td class="label-col">Description</td>' +
+        list.map(function(p) {
+          return '<td class="desc-cell">' + (p.desc || "Authentic township fashion.") + '</td>';
+        }).join("") + '</tr>';
+
+      /* Action row */
+      var actionRow = '<tr><td class="label-col"></td>' +
+        list.map(function(p) {
+          return '<td class="action-cell">' +
+            '<button class="btn" style="width:100%;font-size:13px;" ' +
+              'onclick="addToCart(' + p.id + ', \'' + p.source + '\')">' +
+              'Add to Cart' +
+            '</button>' +
+          '</td>';
+        }).join("") + '</tr>';
+
+      body.innerHTML =
+        '<div style="overflow-x:auto;">' +
+          '<table class="compare-table">' +
+            '<thead><tr>' +
+              '<td class="label-col"></td>' +
+              headerCells +
+            '</tr></thead>' +
+            '<tbody>' +
+              priceRow + catRow + ratingRow + stockRow + sellerRow + descRow + actionRow +
+            '</tbody>' +
+          '</table>' +
+        '</div>';
+
+      /* Wire remove buttons */
+      body.querySelectorAll(".remove-compare-btn").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          removeFromCompare(this.dataset.id);
+          renderComparePage();
+        });
+      });
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>

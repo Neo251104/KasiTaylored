@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .product-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    @media (max-width: 768px) { .product-container { grid-template-columns: 1fr; } }
+
+    .product-image-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+    .product-image-wrap img { width: 100%; display: block; }
+
+    .product-info { display: flex; flex-direction: column; gap: 14px; }
+    .product-info h2 { font-size: 32px; letter-spacing: 2px; }
+    .product-price { font-size: 28px; font-weight: 800; color: #2979ff; }
+    .product-desc  { font-size: 15px; color: #a0a0a0; line-height: 1.7; }
+
+    .rating-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rating-avg-big { font-size: 36px; font-weight: 800; color: #ffd600; line-height: 1; }
+    .rating-meta    { display: flex; flex-direction: column; gap: 2px; }
+    .rating-count   { font-size: 12px; color: #606060; }
+
+    .reviews-section {
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid #2a2a2a;
+    }
+    .reviews-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .reviews-header h3 { font-size: 24px; letter-spacing: 1.5px; }
+
+    .star-picker { display: flex; flex-direction: row-reverse; gap: 4px; justify-content: flex-end; }
+    .star-picker input { display: none; }
+    .star-picker label {
+      font-size: 28px; color: #2a2a2a; cursor: pointer;
+      transition: color 0.15s; text-transform: none;
+      letter-spacing: 0; margin: 0; padding: 0;
+    }
+    .star-picker input:checked ~ label,
+    .star-picker label:hover,
+    .star-picker label:hover ~ label { color: #ffd600; }
+
+    .review-form-card {
+      background: #111; border: 1px solid #2a2a2a;
+      border-radius: 10px; padding: 24px; margin-bottom: 28px;
+    }
+    .review-form-card h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 16px; color: #f0f0f0; }
+    .review-form-card form { max-width: 100%; gap: 12px; }
+    .review-form-card textarea { min-height: 90px; width: 100%; }
+    .review-form-card button { align-self: flex-start; padding: 10px 24px; }
+
+    .review-card {
+      background: #111; border: 1px solid #2a2a2a;
+      border-radius: 10px; padding: 20px; margin-bottom: 14px; position: relative;
+    }
+    .review-card-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .reviewer-info  { display: flex; flex-direction: column; gap: 4px; }
+    .reviewer-name  { font-size: 14px; font-weight: 700; color: #f0f0f0; }
+    .review-meta    { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .review-date    { font-size: 11px; color: #606060; }
+    .verified-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+      color: #00e676; background: rgba(0,230,118,0.1);
+      border: 1px solid rgba(0,230,118,0.25);
+      padding: 2px 8px; border-radius: 20px; text-transform: uppercase;
+    }
+    .review-text   { font-size: 14px; color: #a0a0a0; line-height: 1.7; margin-top: 8px; }
+    .review-delete {
+      background: transparent; border: none; color: #606060;
+      font-size: 12px; cursor: pointer; padding: 4px 8px;
+      min-height: auto; border-radius: 4px; transition: color 0.2s;
+    }
+    .review-delete:hover { color: #ff1744; transform: none; }
+    .no-reviews {
+      text-align: center; padding: 32px 20px; color: #606060;
+      font-size: 14px; border: 1px dashed #2a2a2a; border-radius: 10px;
+    }
+    .login-prompt {
+      background: rgba(41,121,255,0.07); border: 1px solid rgba(41,121,255,0.2);
+      border-radius: 10px; padding: 18px 22px; text-align: center; margin-bottom: 28px;
+    }
+    .login-prompt p { color: #a0a0a0; margin-bottom: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="messages.html" class="msg-nav-link">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="profile.html" id="profile-nav-link">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="product-body"></div>
+    <div id="reviews-section"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    /* FIX: All product loading is handled by loadProductPage() in script.js
+       via the DOMContentLoaded page router. The old inline script used
+       getSellerProducts()/STATIC_PRODUCTS (localStorage) which no longer exist. */
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+    refreshCartBadge();
+  </script>
+
+  <script>
+    (function() {
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("kts_user")); } catch(e) {}
+      var el = document.getElementById("profile-nav-link");
+      if (el && u && u.name) {
+        el.textContent = u.name.split(" ")[0];
+        el.title = "My Profile";
+      }
+    })();
+  </script>
+  <script src="shared.js"></script>
+</body>
+</html>

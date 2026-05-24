@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics | KasiTaylored Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Page layout ── */
+    .analytics-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .analytics-header h2 { font-size: 36px; letter-spacing: 3px; }
+    .last-updated { font-size: 12px; color: #606060; }
+
+    /* ── KPI row ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .kpi-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .kpi-card:hover { border-color: #3a3a3a; }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: 12px 12px 0 0;
+    }
+    .kpi-card.blue::before   { background: #2979ff; }
+    .kpi-card.gold::before   { background: #ffd600; }
+    .kpi-card.green::before  { background: #00e676; }
+    .kpi-card.red::before    { background: #ff1744; }
+    .kpi-card.purple::before { background: #b388ff; }
+    .kpi-card.teal::before   { background: #1de9b6; }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #606060;
+      margin-bottom: 10px;
+    }
+    .kpi-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 38px;
+      line-height: 1;
+      color: #f0f0f0;
+      letter-spacing: 1px;
+    }
+    .kpi-value.accent { color: #2979ff; }
+    .kpi-value.gold   { color: #ffd600; }
+    .kpi-value.green  { color: #00e676; }
+    .kpi-value.red    { color: #ff1744; }
+    .kpi-sub {
+      font-size: 12px;
+      color: #606060;
+      margin-top: 6px;
+    }
+
+    /* ── Section card ── */
+    .section-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .section-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .section-card-header h3 {
+      font-size: 18px;
+      letter-spacing: 1.5px;
+      color: #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-card-header h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: #2979ff;
+      border-radius: 2px;
+    }
+    .section-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(41,121,255,0.12);
+      color: #448aff;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Two-column layout for sections ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .three-col { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .three-col { grid-template-columns: 1fr; } }
+
+    /* ── CSS bar chart ── */
+    .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 40px;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar-label { font-size: 12px; color: #a0a0a0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track {
+      height: 10px;
+      background: #1a1a1a;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.6s ease;
+    }
+    .bar-fill.blue   { background: linear-gradient(90deg, #2979ff, #448aff); }
+    .bar-fill.gold   { background: linear-gradient(90deg, #ffd600, #ffe57f); }
+    .bar-fill.green  { background: linear-gradient(90deg, #00e676, #69f0ae); }
+    .bar-fill.red    { background: linear-gradient(90deg, #ff1744, #ff616f); }
+    .bar-fill.purple { background: linear-gradient(90deg, #b388ff, #d1b3ff); }
+    .bar-fill.teal   { background: linear-gradient(90deg, #1de9b6, #a7ffeb); }
+    .bar-num { font-size: 12px; color: #606060; text-align: right; }
+
+    /* ── Top products table ── */
+    .top-product-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .top-product-row:last-child { border-bottom: none; }
+    .rank {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: #2a2a2a;
+      width: 28px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .rank.gold-rank   { color: #ffd600; }
+    .rank.silver-rank { color: #a0a0a0; }
+    .rank.bronze-rank { color: #cd7f32; }
+    .top-product-img {
+      width: 44px; height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #1a1a1a;
+      flex-shrink: 0;
+    }
+    .top-product-info { flex: 1; min-width: 0; }
+    .top-product-name { font-size: 13px; font-weight: 700; color: #f0f0f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-product-meta { font-size: 11px; color: #606060; margin-top: 2px; }
+    .top-product-rev  { font-size: 14px; font-weight: 700; color: #2979ff; white-space: nowrap; }
+
+    /* ── Stock table ── */
+    .stock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1a1a1a;
+      flex-wrap: wrap;
+    }
+    .stock-row:last-child { border-bottom: none; }
+    .stock-name { font-size: 13px; font-weight: 600; color: #f0f0f0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stock-qty {
+      font-size: 13px; font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .stock-qty.ok      { background: rgba(0,230,118,0.1);  color: #00e676; }
+    .stock-qty.low     { background: rgba(255,214,0,0.1);   color: #ffd600; }
+    .stock-qty.critical{ background: rgba(255,23,68,0.12); color: #ff1744; }
+
+    /* ── Review stars display ── */
+    .review-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #1a1a1a;
+      flex-wrap: wrap;
+    }
+    .review-stat-row:last-child { border-bottom: none; }
+    .review-stat-label { font-size: 13px; color: #a0a0a0; flex: 1; }
+    .review-stat-value { font-size: 14px; font-weight: 700; color: #f0f0f0; }
+
+    /* ── Donut-style ring (CSS only) ── */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+    .legend-left { display: flex; align-items: center; color: #a0a0a0; }
+    .legend-right { color: #f0f0f0; font-weight: 700; }
+
+    /* ── Empty state ── */
+    .empty-metric {
+      text-align: center;
+      padding: 24px;
+      color: #606060;
+      font-size: 13px;
+    }
+
+    /* ── Access denied ── */
+    .access-denied {
+      text-align: center; padding: 80px 20px;
+    }
+    .access-denied h3 { color: #ff1744; font-size: 28px; margin-bottom: 14px; }
+    .access-denied p  { color: #a0a0a0; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>KasiTaylored Studio</h1>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Shop</a>
+      <a href="brands.html">Brands</a>
+      <a href="manage-orders.html">Orders</a>
+      <a href="seller.html">Dashboard</a>
+      <a href="analytics.html">Analytics</a>
+      <a href="earnings.html">Earnings</a>
+      <a href="discount-codes.html">Discounts</a>
+      <a href="seller-messages.html" class="msg-nav-link" title="Messages">✉️<span class="msg-count">0</span></a>
+      <a href="notifications.html" class="notif-nav-link" title="Notifications"><span class="notif-count">0</span></a>
+      <a href="wishlist.html" class="wishlist-nav-link">♥ Wishlist <span class="wishlist-count">0</span></a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="analytics-body"></div>
+  </main>
+
+  <footer>
+    <p>© 2026 KasiTaylored Studio | Designed by Neo Letswalo</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.querySelector('.nav-toggle').addEventListener('click', function () {
+      document.querySelector('nav').classList.toggle('open');
+    });
+
+    refreshCartBadge();
+
+    window.onload = async function () {
+      let _u = null;
+      try { _u = await authGetUser(); } catch(e) {}
+      if (_u) localStorage.setItem("kts_user", JSON.stringify(_u));
+      const body = document.getElementById("page-body");
+      if (!isOwner()) {
+        body.innerHTML = `
+          <div class="access-denied">
+            <h3>OWNER ONLY</h3>
+            <p>This page is restricted to the app owner.</p>
+            <a href="index.html" class="btn">Back to Home</a>
+          </div>`;
+        return;
+      }
+      renderDashboard();
+    };
+
+    /* =====================================================
+       DATA AGGREGATION
+       ===================================================== */
+    function computeAnalytics() {
+      const orders   = getAllOrders();
+      const products = getSellerProducts();
+      const allRevs  = JSON.parse(localStorage.getItem("reviews")) || {};
+      const brands   = getAllBrands();
+
+      /* ── Revenue & sales ── */
+      const completedOrders = orders.filter(o => o.status !== "Cancelled");
+      const totalRevenue    = completedOrders.reduce((s, o) => s + Number(o.total), 0);
+      const totalOrders     = orders.length;
+      const avgOrderValue   = completedOrders.length > 0 ? totalRevenue / completedOrders.length : 0;
+
+      /* ── Orders by status ── */
+      const statusCounts = {
+        "Order Placed": 0, "Processing": 0, "Shipped": 0,
+        "Out for Delivery": 0, "Delivered": 0, "Cancelled": 0
+      };
+      orders.forEach(o => { if (statusCounts[o.status] !== undefined) statusCounts[o.status]++; });
+
+      /* ── Top selling products (by times appearing in completed orders) ── */
+      const salesMap = {};
+      completedOrders.forEach(o => {
+        o.items.forEach(item => {
+          if (!salesMap[item.id]) {
+            salesMap[item.id] = { id: item.id, name: item.name, image: item.image || "", sales: 0, revenue: 0, category: item.category || "" };
+          }
+          salesMap[item.id].sales++;
+          salesMap[item.id].revenue += Number(item.price);
+        });
+      });
+      const topProducts = Object.values(salesMap).sort((a, b) => b.sales - a.sales).slice(0, 5);
+
+      /* ── Buyers & sellers ── */
+      const buyerEmails  = [...new Set(orders.map(o => o.buyerEmail).filter(Boolean))];
+      const sellerCount  = brands.length;
+      const productCount = products.length;
+
+      /* ── Reviews summary ── */
+      let totalReviews = 0;
+      let totalStars   = 0;
+      let mostReviewed = null;
+      let mostReviewedCount = 0;
+      const allProductIds = [...products.map(p => String(p.id)), ...STATIC_PRODUCTS.map(p => String(p.id))];
+      allProductIds.forEach(pid => {
+        const revs = allRevs[pid] || [];
+        totalReviews += revs.length;
+        revs.forEach(r => totalStars += r.rating);
+        if (revs.length > mostReviewedCount) {
+          mostReviewedCount = revs.length;
+          /* Find product name */
+          const sp = products.find(p => String(p.id) === pid) || STATIC_PRODUCTS.find(p => String(p.id) === pid);
+          mostReviewed = sp ? { name: sp.name, count: revs.length, avg: revs.reduce((s,r)=>s+r.rating,0)/revs.length } : null;
+        }
+      });
+      const overallAvgRating = totalReviews > 0 ? totalStars / totalReviews : 0;
+
+      /* ── Stock levels ── */
+      const allStock = products.map(p => ({ name: p.name, qty: p.quantity, category: p.category }));
+      const lowStock      = allStock.filter(p => p.qty > 0 && p.qty <= 5);
+      const criticalStock = allStock.filter(p => p.qty === 0);
+      const healthyStock  = allStock.filter(p => p.qty > 5);
+
+      return {
+        totalRevenue, totalOrders, avgOrderValue, completedOrders,
+        statusCounts, topProducts,
+        buyerCount: buyerEmails.length, sellerCount, productCount,
+        totalReviews, overallAvgRating, mostReviewed,
+        allStock, lowStock, criticalStock, healthyStock
+      };
+    }
+
+    /* =====================================================
+       RENDER
+       ===================================================== */
+    function renderDashboard() {
+      const d    = computeAnalytics();
+      const now  = new Date().toLocaleString("en-ZA");
+      const body = document.getElementById("page-body");
+
+      const statusColors = {
+        "Order Placed": "blue", "Processing": "gold", "Shipped": "teal",
+        "Out for Delivery": "purple", "Delivered": "green", "Cancelled": "red"
+      };
+      const maxStatus = Math.max(...Object.values(d.statusCounts), 1);
+
+      /* ── KPI cards ── */
+      const kpiHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card blue">
+            <div class="kpi-label">Total Revenue</div>
+            <div class="kpi-value gold">R${d.totalRevenue.toLocaleString("en-ZA", {minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+            <div class="kpi-sub">${d.completedOrders.length} completed orders</div>
+          </div>
+          <div class="kpi-card gold">
+            <div class="kpi-label">Total Orders</div>
+            <div class="kpi-value accent">${d.totalOrders}</div>
+            <div class="kpi-sub">${d.statusCounts["Cancelled"]} cancelled</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Avg Order Value</div>
+            <div class="kpi-value green">R${d.avgOrderValue.toFixed(2)}</div>
+            <div class="kpi-sub">per completed order</div>
+          </div>
+          <div class="kpi-card teal">
+            <div class="kpi-label">Total Buyers</div>
+            <div class="kpi-value accent">${d.buyerCount}</div>
+            <div class="kpi-sub">unique buyer emails</div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-label">Sellers / Brands</div>
+            <div class="kpi-value accent">${d.sellerCount}</div>
+            <div class="kpi-sub">${d.productCount} products listed</div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-label">Total Reviews</div>
+            <div class="kpi-value accent">${d.totalReviews}</div>
+            <div class="kpi-sub">${d.overallAvgRating > 0 ? d.overallAvgRating.toFixed(1) + " avg rating" : "No ratings yet"}</div>
+          </div>
+        </div>`;
+
+      /* ── Orders by status bar chart ── */
+      const statusBarHTML = Object.entries(d.statusCounts).map(([status, count]) => `
+        <div class="bar-row">
+          <div class="bar-label">${status}</div>
+          <div class="bar-track">
+            <div class="bar-fill ${statusColors[status]}"
+                 style="width:${maxStatus > 0 ? (count/maxStatus*100).toFixed(1) : 0}%"></div>
+          </div>
+          <div class="bar-num">${count}</div>
+        </div>`).join("");
+
+      /* ── Legend for status colours ── */
+      const legendHTML = Object.entries(statusColors).map(([status, color]) => `
+        <div class="legend-row">
+          <div class="legend-left">
+            <div class="legend-dot" style="background:var(--${color === 'blue' ? 'accent' : color === 'gold' ? 'gold' : color === 'green' ? 'success' : color === 'red' ? 'danger' : color === 'purple' ? '#b388ff' : '#1de9b6'}, ${color === 'teal' ? '#1de9b6' : color === 'purple' ? '#b388ff' : ''})"></div>
+            ${status}
+          </div>
+          <div class="legend-right">${d.statusCounts[status]}</div>
+        </div>`).join("");
+
+      /* ── Top products ── */
+      const rankClass = (i) => i === 0 ? "gold-rank" : i === 1 ? "silver-rank" : i === 2 ? "bronze-rank" : "";
+      const topProductsHTML = d.topProducts.length === 0
+        ? `<div class="empty-metric">No sales data yet.</div>`
+        : d.topProducts.map((p, i) => `
+          <div class="top-product-row">
+            <div class="rank ${rankClass(i)}">${i + 1}</div>
+            ${p.image ? `<img class="top-product-img" src="${p.image}" alt="${p.name}">` : `<div class="top-product-img"></div>`}
+            <div class="top-product-info">
+              <div class="top-product-name">${p.name}</div>
+              <div class="top-product-meta">${p.sales} sale${p.sales !== 1 ? "s" : ""} · ${p.category}</div>
+            </div>
+            <div class="top-product-rev">R${p.revenue.toFixed(0)}</div>
+          </div>`).join("");
+
+      /* ── Reviews summary ── */
+      const starBreakdown = [5,4,3,2,1].map(star => {
+        let count = 0;
+        const allRevs = JSON.parse(localStorage.getItem("reviews")) || {};
+        Object.values(allRevs).forEach(arr => arr.forEach(r => { if (r.rating === star) count++; }));
+        return { star, count };
+      });
+      const maxStarCount = Math.max(...starBreakdown.map(s => s.count), 1);
+
+      const reviewsHTML = `
+        <div style="margin-bottom:16px;">
+          ${[5,4,3,2,1].map(star => {
+            const s = starBreakdown.find(x => x.star === star);
+            return `
+              <div class="bar-row" style="margin-bottom:6px;">
+                <div class="bar-label" style="display:flex;align-items:center;gap:4px;justify-content:flex-end;">
+                  <span style="color:#ffd600;">${"★".repeat(star)}</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill gold" style="width:${(s.count/maxStarCount*100).toFixed(1)}%"></div>
+                </div>
+                <div class="bar-num">${s.count}</div>
+              </div>`;
+          }).join("")}
+        </div>
+        <div class="review-stat-row">
+          <span class="review-stat-label">Overall average</span>
+          <span class="review-stat-value" style="color:#ffd600;">${d.overallAvgRating > 0 ? "★ " + d.overallAvgRating.toFixed(2) : " "}</span>
+        </div>
+        <div class="review-stat-row">
+          <span class="review-stat-label">Total reviews</span>
+          <span class="review-stat-value">${d.totalReviews}</span>
+        </div>
+        <div class="review-stat-row">
+          <span class="review-stat-label">Most reviewed product</span>
+          <span class="review-stat-value" style="font-size:12px;">${d.mostReviewed ? d.mostReviewed.name + " (" + d.mostReviewed.count + ")" : " "}</span>
+        </div>`;
+
+      /* ── Stock levels ── */
+      const stockHTML = d.allStock.length === 0
+        ? `<div class="empty-metric">No seller products yet.</div>`
+        : [...d.criticalStock, ...d.lowStock, ...d.healthyStock].map(p => {
+            const cls = p.qty === 0 ? "critical" : p.qty <= 5 ? "low" : "ok";
+            const label = p.qty === 0 ? "OUT OF STOCK" : p.qty + " left";
+            return `
+              <div class="stock-row">
+                <span class="stock-name">${p.name}</span>
+                <span class="cat-badge" style="font-size:10px;">${p.category}</span>
+                <span class="stock-qty ${cls}">${label}</span>
+              </div>`;
+          }).join("");
+
+      /* ── Assemble page ── */
+      body.innerHTML = `
+        <div class="analytics-header">
+          <h2>ANALYTICS</h2>
+          <span class="last-updated">Last updated: ${now}</span>
+        </div>
+
+        ${kpiHTML}
+
+        <div class="two-col">
+
+          <!-- Orders by status -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3>ORDERS BY STATUS</h3>
+              <span class="section-badge">${d.totalOrders} total</span>
+            </div>
+            ${d.totalOrders === 0
+              ? `<div class="empty-metric">No orders yet.</div>`
+              : `<div class="bar-chart">${statusBarHTML}</div>`}
+          </div>
+
+          <!-- Top selling products -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3>TOP SELLING PRODUCTS</h3>
+              <span class="section-badge">by revenue</span>
+            </div>
+            ${topProductsHTML}
+          </div>
+
+        </div>
+
+        <div class="two-col">
+
+          <!-- Reviews summary -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3>REVIEWS SUMMARY</h3>
+              <span class="section-badge">${d.totalReviews} reviews</span>
+            </div>
+            ${d.totalReviews === 0
+              ? `<div class="empty-metric">No reviews yet.</div>`
+              : reviewsHTML}
+          </div>
+
+          <!-- Stock levels -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3>STOCK LEVELS</h3>
+              <span class="section-badge" style="${d.criticalStock.length > 0 ? 'color:#ff1744;background:rgba(255,23,68,0.12);' : ''}">${d.criticalStock.length > 0 ? d.criticalStock.length + " out of stock" : "All stocked"}</span>
+            </div>
+            ${d.allStock.length === 0
+              ? `<div class="empty-metric">No seller products yet.</div>`
+              : `<div>${stockHTML}</div>`}
+          </div>
+
+        </div>`;
+
+      /* Animate bars after render */
+      requestAnimationFrame(() => {
+        document.querySelectorAll(".bar-fill").forEach(el => {
+          const w = el.style.width;
+          el.style.width = "0%";
+          setTimeout(() => { el.style.width = w; }, 80);
+        });
+      });
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="emailjs-service.js"></script>
+  <script src="shared.js"></script>
+</body>
+</html>
